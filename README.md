@@ -31,4 +31,6 @@ node tools/simuloi.js 500 1   # 500 retkeä tasolla 1
 
 ## Tallennus
 
-Keskeneräinen retki, ennätykset ja pelitiedot tallentuvat selaimen paikalliseen muistiin. Claude-artefaktina avattu peli siirtää pelitiedot lisäksi artefaktin tietokantaan. Muualla avattuna peli toimii samoin, mutta tiedot pysyvät vain omassa selaimessa.
+Keskeneräinen retki, ennätykset ja päiväkirja tallentuvat selaimen paikalliseen muistiin.
+
+Claude-artefaktissa peli kerää omistajan ja muokkaajien pelitiedot ja palautteen artefaktin tietokantaan pelin kehittämistä varten. Muualla, esimerkiksi GitHub Pagesissa, pelitietoja ei lähetetä mihinkään eikä palautetta kysytä.

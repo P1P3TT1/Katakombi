@@ -167,8 +167,8 @@ $('diary').onclick = async () => {
     ${done.length ? `<h3>Mihin retket päättyvät</h3><div class="bars">${G.QUOTA.map((_, i) => { const n = done.filter(r => r.status !== 'voitto' && r.floor === i + 1).length; return `<span>${i + 1}. kerros</span><i style="width:${n / max * 100}%"></i><b>${n}</b>`; }).join('')}</div>
     <h3>Viimeisimmät</h3><ul class="runs">${runs.slice(0, 8).map(r => `<li>${face(r.hero)}<b>${r.status === 'voitto' ? 'Voitto' : r.status === 'kesken' ? 'Kesken, kerros ' + esc(r.floor) : 'Kerros ' + esc(r.floor)}</b> ${esc((G.HEROES[r.hero] || {}).n)}, taso ${(+r.asc || 0) + 1}${G.OMENS[r.omen] ? ', ' + G.OMENS[r.omen].n : ''}${r.daily ? ', päivän retki' : ''}, ${mins(r)} min</li>`).join('')}</ul>` : '<p>Ensimmäinen retki ilmestyy tänne, kun se päättyy.</p>'}
     <h3>Saavutukset ${M.feats.length} / ${Object.keys(FEATS).length}</h3><div class="feats">${Object.entries(FEATS).map(([k, f]) => `<div class="${M.feats.includes(k) ? 'got' : ''}">${ic(k)}<p><b>${f[0]}</b> ${f[1]} <span>${M.feats.includes(k) ? 'Avattu' : 'Avaa'}: ${G.RELICS[k].n}</span></p></div>`).join('')}</div>
-    <h3>Pelitiedot</h3><p>Siirrot, ajat, ostokset ja palaute tallentuvat pelin kehittämistä varten. ${esc(LOG.state)}</p>`,
-      [['Sulje', null, 1], [LOG.on ? 'Lopeta tallennus' : 'Aloita tallennus', () => { LOG.on = !LOG.on; toast(LOG.on ? 'Tallennus on päällä' : 'Tallennus on pois päältä'); }]]);
+    ${LOG.mine ? `<h3>Pelitiedot</h3><p>Siirrot, ajat, ostokset ja palaute tallentuvat pelin kehittämistä varten. ${esc(LOG.state)}</p>` : ''}`,
+      [['Sulje', null, 1], ...(LOG.mine ? [[LOG.on ? 'Lopeta tallennus' : 'Aloita tallennus', () => { LOG.on = !LOG.on; toast(LOG.on ? 'Tallennus on päällä' : 'Tallennus on pois päältä'); }]] : [])]);
   };
   draw();
   if (LOG.db) try { const q = await LOG.db.collection('runs').orderBy('started', 'desc').limit(100).get(); const ids = new Set(runs.map(r => r.id));
@@ -388,7 +388,7 @@ function end(won, quit) {
   ask(`${R.F.boss ? foeSvg(R.F.boss, won ? 'big fallen' : 'big') : '<div class="pic"><svg viewBox="0 0 48 48"><use href="#skull"/></svg></div>'}<h2>${won ? 'Katakombi on voitettu' : 'Kynttilä sammui'}</h2>
   <p>${won ? `${G.BOSS[R.F.boss].n} kaatui ja pääset takaisin päivänvaloon.` + (opened ? ` Taso ${M.asc + 1} avautui: ${G.TIERS[M.asc].d}` : '') : `Retki päättyi kerrokseen ${R.floor}.${miss > 0 ? ` Tavoitteesta jäi puuttumaan ${nf(miss)} pistettä.` : ''}`}</p>
   <dl><dt>Pisteitä</dt><dd>${nf(R.stats.pts)}${rec ? ' (ennätys)' : ''}</dd><dt>Suurin kaiku</dt><dd>×${R.stats.kombi}</dd><dt>Kortteja peruspinoihin</dt><dd>${R.stats.cards}</dd><dt>Kynttilöitä poltettu</dt><dd>${R.stats.burnt}</dd></dl>
-  ${LOG.on ? `<h3>Miltä retki tuntui?</h3><div class="feel">${['Liian helppo', 'Sopiva', 'Liian vaikea', 'Epäreilu', 'Tylsä', 'Hauska'].map(t => `<button data-f="${t}" aria-pressed="false">${t}</button>`).join('')}</div><textarea id="note" rows="2" maxlength="600" placeholder="Huomioita kehittäjälle" aria-label="Huomioita kehittäjälle"></textarea>` : ''}`,
+  ${LOG.mine && LOG.on ? `<h3>Miltä retki tuntui?</h3><div class="feel">${['Liian helppo', 'Sopiva', 'Liian vaikea', 'Epäreilu', 'Tylsä', 'Hauska'].map(t => `<button data-f="${t}" aria-pressed="false">${t}</button>`).join('')}</div><textarea id="note" rows="2" maxlength="600" placeholder="Huomioita kehittäjälle" aria-label="Huomioita kehittäjälle"></textarea>` : ''}`,
   [['Uusi retki', again, 1], ['Alkuvalikkoon', title]], true);
   const fl = dlg.querySelector('.feel'); if (!fl) return;
   fl.onclick = e => { const b = e.target.closest('button'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); LOG.note({ feel: [...fl.querySelectorAll('[aria-pressed=true]')].map(x => x.dataset.f) }); };
@@ -430,7 +430,7 @@ LOG.whenDb(async db => {
     M.feats = Object.keys(FEATS).filter(k => M.feats.includes(k) || (P.feats || []).includes(k));
     for (const k in P.heroes || {}) M.heroes[k] = Math.max(M.heroes[k] || 0, P.heroes[k]);
     for (const k in P.daily || {}) { const a = M.daily[k] || { floor: 0 }, b = P.daily[k]; M.daily[k] = { floor: Math.max(a.floor, b.floor), ...(a.won || b.won ? { won: true } : {}) }; }
-    ready = true; store(META, M); if (!$('title').hidden && !dlg.open) { if (!M.last) asc = M.asc; title(); }
+    ready = true; meta(); if (!$('title').hidden && !dlg.open) { if (!M.last) asc = M.asc; title(); }
   } catch (_) {}
 });
 }

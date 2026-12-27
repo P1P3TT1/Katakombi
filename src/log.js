@@ -6,10 +6,14 @@
 const LOG = (() => {
   const K = 'katakombi-loki-v1', now = () => performance.now(), cn = id => 'SHDC'[G.suit(id)] + G.rank(id);
   let B = { on: true, pend: {}, hist: [] }, T = null, D = null, t0 = now(), db = null, busy = false, err = '', n = 0, onDb = [];
+  /* Tiedot kerätään vain, jos pelaaja saa kirjoittaa artefaktin tietokantaan (omistaja tai muokkaaja).
+     Muualla, kuten GitHub Pagesissa tai julkisen linkin kautta, mitään ei jonoteta eikä palautetta kysytä. */
+  let closed = !(window.claude && window.claude.use);
   try { B = Object.assign(B, JSON.parse(localStorage.getItem(K)) || {}); } catch (_) {}
   const keep = () => { try { localStorage.setItem(K, JSON.stringify(B)); } catch (_) {} };
   const stamp = () => { const d = new Date(), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
-  const put = (path, o) => { B.pend[path] = JSON.stringify(o); };
+  const shut = () => { closed = true; B.own = false; B.pend = {}; keep(); };
+  const put = (path, o) => { if (!closed) B.pend[path] = JSON.stringify(o); };
   function queue() {
     if (!T) return;
     T.updated = stamp();
@@ -19,8 +23,8 @@ const LOG = (() => {
   }
   async function flush() {
     if (!db || busy) return; busy = true;
-    try { for (const p of Object.keys(B.pend)) { const s = B.pend[p]; await db.doc(p).set(JSON.parse(s)); if (B.pend[p] === s) delete B.pend[p]; err = ''; } }
-    catch (e) { err = String(e && (e.code || e.message) || e).slice(0, 80); if (/denied|permission|forbid|not.?allowed/i.test(err)) db = null; }
+    try { for (const p of Object.keys(B.pend)) { const s = B.pend[p]; await db.doc(p).set(JSON.parse(s)); if (B.pend[p] === s) delete B.pend[p]; err = ''; B.own = true; } }
+    catch (e) { err = String(e && (e.code || e.message) || e).slice(0, 80); if (/denied|permission|forbid|not.?allowed/i.test(err)) { db = null; shut(); } }
     busy = false; keep();
   }
   const cur = () => T && T.floors[T.floors.length - 1];
@@ -46,13 +50,15 @@ const LOG = (() => {
     abandon() { if (T && T.status === 'kesken') { T.status = 'hylätty'; const f = cur(); if (f && !f.result) f.result = 'hylätty'; T.ended = stamp(); queue(); } T = D = null; },
     note(o) { if (T) { Object.assign(T, o); queue(); } },
     dump: () => ({ T, D }), load(x) { T = x && x.T || null; D = x && x.D || null; t0 = now(); }, wake() { t0 = now(); }, tick, queue, flush, keep, put, cn,
+    get mine() { return !closed && !!B.own; },
     get on() { return B.on; }, set on(v) { B.on = v; if (!v) B.pend = {}; keep(); }, get hist() { return B.hist; },
     get state() { return !B.on ? 'Tallennus on pois päältä.' : !db ? 'Tiedot ovat toistaiseksi vain tässä selaimessa. Ne siirtyvät tietokantaan, kun yhteys on käytettävissä.' : err ? 'Siirto tietokantaan ei onnistunut. Yritän uudelleen, eivätkä tiedot katoa. (' + err + ')' : Object.keys(B.pend).length ? 'Siirrän tietoja tietokantaan.' : 'Kaikki tiedot ovat tietokannassa.'; },
     get db() { return db; }, whenDb(f) { db ? f(db) : onDb.push(f); }
   };
   const offer = o => o.t === 'ench' ? 'lumous:' + o.c.map(c => cn(c.id) + '=' + c.e).join(',') + '@' + o.p : (o.k || o.t) + '@' + o.p;
   api.offer = offer;
-  if (window.claude && window.claude.use) window.claude.use('db').then(d => { if (d) { db = d; flush(); onDb.forEach(f => f(d)); } }).catch(() => {});
+  if (window.claude && window.claude.use) window.claude.use('db').then(d => { if (d) { db = d; flush(); onDb.forEach(f => f(d)); } else if (!B.own) shut(); }).catch(() => {});
+  else shut();
   document.addEventListener('visibilitychange', () => { if (document.hidden) { tick(); queue(); } else t0 = now(); });
   return api;
 })();
