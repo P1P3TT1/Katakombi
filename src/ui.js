@@ -91,7 +91,7 @@ function toast(t, ms) { $('toast').textContent = t; $('toast').hidden = false; c
 const RULES = `<h2>Säännöt</h2><ul>
 <li><b>Tavoite.</b> Jokainen kerros on pasianssi. Kun pistetavoite täyttyy, voit laskeutua seuraavaan kerrokseen. Myös koko pakan pelaaminen peruspinoihin selvittää kerroksen.</li>
 <li><b>Pisteet.</b> Kortti peruspinoon antaa 10 pistettä ja piilokortin paljastus 5. Pisteet kerrotaan kaiulla.</li>
-<li><b>Kaiku.</b> Jokainen pisteitä antava siirto nostaa kaikua yhdellä. Kortin nostaminen pakasta nollaa sen, joten säästä hyvät siirrot putkeen. Kun kaikki kortit ovat näkyvissä ja pakka on tyhjä, loput kortit pelataan ilman kaikua.</li>
+<li><b>Kaiku.</b> Jokainen pisteitä antava siirto nostaa kaikua yhdellä. Kortin nostaminen pakasta nollaa sen, joten säästä hyvät siirrot putkeen. Kun kaikki kortit ovat näkyvissä ja pakka on tyhjä, loput kortit pelataan ilman kaikua. Silloin vain riimukortit nostavat sitä.</li>
 <li><b>Pakka.</b> Pakan voi kääntää uudelleen vain muutaman kerran. Luku näkyy tyhjässä pakkapaikassa ja pakan päällä.</li>
 <li><b>Kynttilät.</b> Umpikujassa voit polttaa kynttilän: pakka ja piilokortit sekoitetaan ja saat yhden lisäkierroksen. Tarvittaessa jonojen alta nostetaan kortteja pakkaan, mutta näkyvät jonot jäävät paikoilleen. Kynttilöitä voi olla vain rajallinen määrä, ja jokainen ostettu maksaa edellistä enemmän. Kun siirrot ja kynttilät loppuvat, retki päättyy.</li>
 <li><b>Vihje.</b> Näyttää seuraavan hyödyllisen siirron. Se maksaa yhden peruutuksen tai kolikon, jos peruutuksia ei ole. Kehotus nostaa pakasta on ilmainen.</li>
@@ -146,7 +146,7 @@ function setup(next) {
 }
 /* Vaihe 2: enne */
 function omen(seed) {
-  const o = G.omens(seed); choose('<h2>Valitse enne</h2><p>Enne on voimassa koko retken. Voit myös lähteä ilman.</p>', [...o.map(k => ({ t: G.OMENS[k].n, d: omenHtml(k) })), { t: 'Ei ennettä', d: 'Retki perussäännöillä, ilman etua tai haittaa.' }], [['Takaisin', () => setup(() => omen(seed))]], i => begin({ seed, omen: o[i] || null, offered: o }));
+  const o = G.omens(seed); choose('<h2>Valitse enne</h2><p>Enne on voimassa koko retken, ja sen valinnasta saa kolme kolikkoa. Voit myös lähteä ilman.</p>', [...o.map(k => ({ t: G.OMENS[k].n, d: omenHtml(k) })), { t: 'Ei ennettä', d: 'Retki perussäännöillä, ilman etua tai haittaa.' }], [['Takaisin', () => setup(() => omen(seed))]], i => begin({ seed, omen: o[i] || null, offered: o }));
 }
 const guardRun = f => saved() ? ask('<h2>Uusi retki?</h2><p>Keskeneräinen retki päättyy.</p>', [['Aloita uusi', f, 1], ['Takaisin']]) : f();
 $('new').onclick = () => guardRun(fresh);
@@ -279,7 +279,7 @@ $('hint').onclick = () => {
   }
   G.pile(F, h.l).slice(h.l.idx).forEach(id => els[id].classList.add('hint')); if (h.then != null) els[h.then].classList.add('hint');
   const t = last(F[h.to.t][h.to.p]); (t != null ? els[t] : h.to.t === 'tab' ? sT[h.to.p] : sF[h.to.p]).classList.add('goal');
-  toast(hintText(h) + cost, 3200);
+  toast(`${hintText(h)}. ${h.why || ''}${cost}`, 4200);
 };
 function after(m) {
   bad = 0;
@@ -312,7 +312,13 @@ $('burn').onclick = () => ask(`<div class="pic">${ic('candle')}</div><h2>Polta k
 $('quit').onclick = () => end(false);
 $('finish').onclick = () => { if (busy) return; busy = true; undoS = []; LOG.ev(R, 'f'); const st = () => { const m = G.canFinish(R) && G.finishStep(R); if (!m) { busy = false; return after(); } render(m); pops(); setTimeout(st, 120); }; st(); };
 $('descend').onclick = () => { if (!busy) descend(); };
-$('help').onclick = () => ask(`<h2>Retkesi</h2><dl><dt>Kulkija</dt><dd class="mugged">${face(R.hero)}${G.HEROES[R.hero].n}</dd><dt>Taso</dt><dd>${R.asc + 1}. ${G.TIERS[R.asc].n}</dd>${R.omen ? `<dt>Enne</dt><dd>${G.OMENS[R.omen].n}</dd>` : ''}</dl>${R.omen ? `<p class="om">${omenHtml(R.omen)}</p>` : ''}${R.asc ? `<p>${G.TIERS.slice(1, R.asc + 1).map(t => t.d).join(' ')}</p>` : ''}` + RULES, [['Jatka peliä', null, 1], ['Alkuvalikkoon', () => { LOG.tick(); LOG.queue(); save(); title(); }], ['Luovuta retki', () => ask('<h2>Luovutetaanko?</h2><p>Retki päättyy tähän kerrokseen.</p>', [['Luovuta', () => end(false, true)], ['Jatka peliä', null, 1]])]]);
+/* Huomio kesken pelin: tallentuu lokiin täsmälleen siihen kohtaan */
+function mark() {
+  ask('<h2>Merkitse kohta</h2><p>Kirjoita, mitä juuri tapahtui. Pelitilanne tallentuu mukaan.</p><textarea id="markText" rows="3" maxlength="400" aria-label="Huomio"></textarea>',
+    [['Tallenna', () => { const t = $('markText').value.replace(/[|\s]+/g, ' ').trim(); LOG.mark(R, t); toast('Kohta merkitty'); }, 1], ['Peruuta']]);
+  $('markText').focus();
+}
+$('help').onclick = () => { ask(`<h2>Retkesi</h2>${LOG.mine && LOG.on ? '<button id="mark">Merkitse kohta</button>' : ''}<dl><dt>Kulkija</dt><dd class="mugged">${face(R.hero)}${G.HEROES[R.hero].n}</dd><dt>Taso</dt><dd>${R.asc + 1}. ${G.TIERS[R.asc].n}</dd>${R.omen ? `<dt>Enne</dt><dd>${G.OMENS[R.omen].n}</dd>` : ''}</dl>${R.omen ? `<p class="om">${omenHtml(R.omen)}</p>` : ''}${R.asc ? `<p>${G.TIERS.slice(1, R.asc + 1).map(t => t.d).join(' ')}</p>` : ''}` + RULES, [['Jatka peliä', null, 1], ['Alkuvalikkoon', () => { LOG.tick(); LOG.queue(); save(); title(); }], ['Luovuta retki', () => ask('<h2>Luovutetaanko?</h2><p>Retki päättyy tähän kerrokseen.</p>', [['Luovuta', () => end(false, true)], ['Jatka peliä', null, 1]])]]); if ($('mark')) $('mark').onclick = () => { dlg.close(); mark(); }; };
 function stuck() {
   clearTimeout(stT); if (quiet || busy || G.useful(R)) return;
   stT = setTimeout(() => {

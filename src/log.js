@@ -1,7 +1,7 @@
 /* ===== Pelitietojen tallennus =====
    runs/<id>           yksi asiakirja retkeä kohden: valinnat, kerrosten yhteenvedot, kaupat, loppu ja palaute
    moves/<id>-<kerros> alkujako ja jokainen siirto. ev-rivi: "sekunnit koodi | pisteet xkaiku"
-     m kortti mistä>minne, d nosto, r pakan kääntö, u peruutus, c kynttilä, p taika, x kelpaamaton napautus, f loppuun, s umpikujailmoitus, g tavoite täynnä, h vihje (h d = kehotus nostaa)
+     m kortti mistä>minne, d nosto, r pakan kääntö, u peruutus, c kynttilä, p taika, x kelpaamaton napautus, f loppuun, s umpikujailmoitus, g tavoite täynnä, h vihje (h d = kehotus nostaa), n pelaajan huomio
    Kortit: S pata, H hertta, D ruutu, C risti. w = käännetyt, f1-4 = peruspinot, t1-7 = sarakkeet */
 const LOG = (() => {
   const K = 'katakombi-loki-v1', now = () => performance.now(), cn = id => 'SHDC'[G.suit(id)] + G.rank(id);
@@ -48,6 +48,7 @@ const LOG = (() => {
     did(a, R) { const s = T && T.shops[T.shops.length - 1]; if (!s) return; s.did.push(a); if (a === 'vaihto') s.offers.push(R.shop.map(offer)); keep(); },
     end(R, status) { if (!T) return; api.floorEnd(R, status); T.status = status; T.ended = stamp(); T.floor = R.floor; T.stats = R.stats; T.relics = R.relics.slice(); queue(); },
     abandon() { if (T && T.status === 'kesken') { T.status = 'hylätty'; const f = cur(); if (f && !f.result) f.result = 'hylätty'; T.ended = stamp(); queue(); } T = D = null; },
+    mark(R, text) { const f = cur(); if (!f) return; api.ev(R, 'n ' + (text || '(ei tekstiä)')); (T.marks = T.marks || []).push({ floor: R.floor, secs: f.secs, moves: R.F.moves, text }); queue(); },
     note(o) { if (T) { Object.assign(T, o); queue(); } },
     dump: () => ({ T, D }), load(x) { T = x && x.T || null; D = x && x.D || null; t0 = now(); }, wake() { t0 = now(); }, tick, queue, flush, keep, put, cn,
     get mine() { return !closed && !!B.own; },

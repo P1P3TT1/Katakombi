@@ -1,6 +1,6 @@
 /* ===== Pelilogiikka (ei DOMia) ===== */
 const G = (() => {
-const FLOORS = 9, POTS = 3, VER = 5;
+const FLOORS = 9, POTS = 3, VER = 6;
 const QUOTA = [120, 200, 300, 420, 560, 720, 950, 1200, 1450];
 const RELICS = {
   lapio:   { n: 'Kaivajan lapio',   p: 6, d: 'Piilokortin paljastus antaa kolminkertaiset pisteet.' },
@@ -46,11 +46,11 @@ const OMENS = {
   punakuu:  { n: 'Verikuu',         d: 'Punaiset kortit antavat kaksinkertaiset pisteet.', m: 'Mustat kortit antavat puolet pisteistä.' },
   rutto:    { n: 'Rutto',           d: 'Aloitat kahden satunnaisen aarteen kanssa.', m: 'Kuusi korttia on kirottu.' },
   temppeli: { n: 'Kaikujen temppeli', d: 'Nosto laskee kaikua vain yhdellä.', m: 'Kaiun katto on kolme matalampi.' },
-  kolmio:   { n: 'Kolmen laki',     d: 'Kaiun katto on neljä korkeampi ja pakassa on kolme lisäkierrosta.', m: 'Pakasta nostetaan aina kolme korttia.' },
-  sormet:   { n: 'Palavat sormet',  d: 'Aloitat kahdella lisäkynttilällä.', m: 'Siirtoja ei voi perua.' },
+  kolmio:   { n: 'Kolmen laki',     d: 'Kaiun katto on kuusi korkeampi ja pakassa on kolme lisäkierrosta.', m: 'Pakasta nostetaan aina kolme korttia.' },
+  sormet:   { n: 'Palavat sormet',  d: 'Aloitat yhdellä lisäkynttilällä, ja niitä mahtuu yksi enemmän.', m: 'Siirtoja ei voi perua.' },
   perinto:  { n: 'Perintö',         d: 'Aloitat 12 lisäkolikon ja yhden aarteen kanssa.', m: 'Aarrepaikkoja on vain kolme.' },
-  aaveet:   { n: 'Aavepakka',       d: 'Pakassa on 14 aavekorttia.', m: 'Aavekortit eivät anna pisteitä.' },
-  kuume:    { n: 'Kultakuume',      d: 'Kuninkaat, kuningattaret ja jätkät ovat kultakortteja.', m: 'Kaupan hinnat ovat kaksinkertaiset.' }
+  aaveet:   { n: 'Aavepakka',       d: 'Pakassa on kymmenen aavekorttia.', m: 'Aavekortit eivät anna mitään pisteitä.' },
+  kuume:    { n: 'Kultakuume',      d: 'Kuninkaat, kuningattaret ja jätkät ovat kultakortteja.', m: 'Kaikki kaupassa maksaa kaksi kolikkoa enemmän.' }
 };
 const POTIONS = {
   soihtu:  { n: 'Soihtu',       p: 3, d: 'Kääntää kaikki sarakkeiden piilokortit näkyviin. Ei anna pisteitä.' },
@@ -61,7 +61,7 @@ const POTIONS = {
 const ENCH = {
   kulta:  { n: 'Kultakortti',  d: '+2 kolikkoa peruspinoon siirrettäessä' },
   hehku:  { n: 'Hehkukortti',  d: 'Kolminkertaiset pisteet peruspinossa' },
-  aave:   { n: 'Aavekortti',   d: 'Väri ei estä pinoamista sarakkeissa' },
+  aave:   { n: 'Aavekortti',   d: 'Pinoutuu väristä välittämättä. Antaa 15 pistettä, kun sen päälle pinotaan' },
   riimu:  { n: 'Riimukortti',  d: 'Nostaa kaikua kolmella' },
   kirous: { n: 'Kirottu kortti', d: 'Ei pisteitä, ja kaiku nollautuu' }
 };
@@ -119,11 +119,12 @@ function newRun(o) {
   if (o.hero === 'kauppias') { R.coins += 10; R.candles--; }
   if (o.hero === 'meedio') shuffle(ALL.slice()).slice(0, 8).forEach(id => R.ench[id] = 'aave');
   if (R.asc >= 5) R.candles--;
-  if (R.omen === 'sormet') R.candles += 2;
-  if (R.omen === 'aaveet') { const g = ALL.filter(id => R.ench[id]).length; shuffle(ALL.filter(id => !R.ench[id])).slice(0, 14 - g).forEach(id => R.ench[id] = 'aave'); }
+  if (R.omen === 'sormet') R.candles++;
+  if (R.omen === 'aaveet') { const g = ALL.filter(id => R.ench[id]).length; shuffle(ALL.filter(id => !R.ench[id])).slice(0, Math.max(0, 10 - g)).forEach(id => R.ench[id] = 'aave'); }
   if (R.omen === 'kuume') ALL.filter(id => rank(id) > 10).forEach(id => R.ench[id] = 'kulta');
   if (R.omen === 'rutto') { curse(R, 6); for (let i = 0; i < 2; i++) addRelic(R, pick(freeRelics(R))); }
   if (R.omen === 'perinto') { R.coins += 12; addRelic(R, pick(freeRelics(R))); }
+  if (R.omen) R.coins += 3;
   startFloor(R, { hz: ['rauha'], rew: null });
   return R;
 }
@@ -155,14 +156,15 @@ function startFloor(R, door) {
   F.tab.forEach(t => F.up[last(t)] = F.seen[last(t)] = true);
   F.stock = deck;
 }
-const cap = R => { const c = 8 + (has(R, 'kaiku') ? 6 : 0) + (R.omen === 'kolmio' ? 4 : 0) - (R.omen === 'temppeli' ? 3 : 0) - (R.asc >= 3 ? 2 : 0); return Math.max(2, hz(R, 'sumu') ? Math.ceil(c / 2) : c); };
-function bump(R, n) {
-  if (R.F.open) return;
+const cap = R => { const c = 8 + (has(R, 'kaiku') ? 6 : 0) + (R.omen === 'kolmio' ? 6 : 0) - (R.omen === 'temppeli' ? 3 : 0) - (R.asc >= 3 ? 2 : 0); return Math.max(2, hz(R, 'sumu') ? Math.ceil(c / 2) : c); };
+function bump(R, n, always) {
+  if (R.F.open && !always) return;
   const was = R.F.kombi, c = cap(R);
   R.F.kombi = Math.max(was, Math.min(c, was + n)); R.F.peak = Math.max(R.F.peak, R.F.kombi);
   if (was < c && R.F.kombi >= c && has(R, 'kaivo') && R.F.wells < 3) { R.F.wells++; R.coins += 2; ev.push({ t: 'msg', m: 'Toivomuskaivo antoi kaksi kolikkoa' }); }
   R.stats.kombi = Math.max(R.stats.kombi, R.F.kombi);
 }
+const haunts = (R, id) => R.omen !== 'aaveet' && R.ench[id] === 'aave' && !(R.F.haunted || []).includes(id);
 function gain(R, id, kind) {
   const F = R.F, e = R.ench[id]; let b, up = 1, zero = false;
   if (kind === 'found') {
@@ -179,6 +181,8 @@ function gain(R, id, kind) {
     if (F.boss === 'huntu' && red(id)) { b = 0; ev.push({ t: 'foe', m: 'Punainen on minun' }); if (hard(R)) up = 0; }
     if (F.boss === 'varjo') { if (F.lastRed === red(id)) { b = 0; ev.push({ t: 'foe', m: 'Väärä väri' }); if (hard(R)) zero = true; } F.lastRed = red(id); }
     if (e === 'kulta') { R.coins += 2; ev.push({ t: 'coin', id }); }
+  } else if (kind === 'aave') {
+    if (!haunts(R, id)) return; (F.haunted = F.haunted || []).push(id); b = 15;
   } else {
     if (F.seen[id]) return; F.seen[id] = true;
     b = 5 * (has(R, 'lapio') ? 3 : 1);
@@ -187,7 +191,7 @@ function gain(R, id, kind) {
   const pts = b * F.kombi;
   F.score += pts; R.stats.pts += pts;
   ev.push({ t: 'pts', id, pts });
-  if (zero) F.kombi = 1; else bump(R, up);
+  if (zero) F.kombi = 1; else bump(R, up, up === 3);
 }
 function locate(F, id) {
   let i = F.stock.indexOf(id); if (i >= 0) return { t: 'stock', idx: i };
@@ -221,12 +225,13 @@ function reveal(R, t, pts) {
   if (pts) gain(R, last(t), 'reveal'); else R.F.seen[last(t)] = true;
 }
 function move(R, l, to) {
-  const F = R.F, from = pile(F, l), m = from.splice(l.idx);
+  const F = R.F, from = pile(F, l), m = from.splice(l.idx), under = to.t === 'tab' ? last(F.tab[to.p]) : null;
   if (l.t === 'waste') F.fan = Math.max(0, F.fan - 1);
   F[to.t][to.p].push(...m); F.moves++; if (l.t === 'found') F.held = m[0];
   if (to.t === 'found') gain(R, m[0], 'found');
+  if (under != null) gain(R, under, 'aave');
   if (l.t === 'tab') reveal(R, from, true);
-  if (!F.open && canFinish(R)) { F.open = true; F.kombi = 1; ev.push({ t: 'msg', m: 'Pöytä on auki. Loput kortit pelataan ilman kaikua.' }); }
+  if (!F.open && canFinish(R)) { F.open = true; F.kombi = 1; ev.push({ t: 'msg', m: F.tab.flat().some(id => R.ench[id] === 'riimu') ? 'Pöytä on auki. Enää riimukortit nostavat kaikua.' : 'Pöytä on auki. Loput kortit pelataan ilman kaikua.' }); }
   return m;
 }
 function draw(R) {
@@ -291,7 +296,7 @@ function usePotion(R, i) {
   const F = R.F, k = R.potions[i];
   if (k === 'soihtu') F.tab.forEach(t => t.forEach(id => F.up[id] = F.seen[id] = true));
   if (k === 'viima') F.turns++;
-  if (k === 'juoma') bump(R, 4);
+  if (k === 'juoma') bump(R, 4, true);
   if (k === 'kutsu') {
     const c = [...Array(52).keys()].filter(id => { const l = locate(F, id); return l.t !== 'found' && [0, 1, 2, 3].some(p => canFound(R, id, p)); })
       .sort((a, b) => rank(a) - rank(b))[0];
@@ -337,25 +342,26 @@ function hint(R) {
   const goal = (x, any) => { const o = P.filter(q => q !== x.p && (any || F.tab[q].length) && canTab(R, x.c, q)); return o.find(q => F.tab[q].length) ?? o[0]; };
   const opens = x => x.b != null && !F.up[x.b];
   // 1. paljastavat siirrot, 2. peruspinoon, 3. käännetty kortti pöytään
-  for (const x of T) if (opens(x)) { if (x.top && toF(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) } }; const q = goal(x, true); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q } }; }
+  for (const x of T) if (opens(x)) { if (x.top && toF(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) }, why: 'Paljastaa piilokortin.' }; const q = goal(x, true); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q }, why: 'Paljastaa piilokortin.' }; }
   acc = reach(R);
   const held = c => c === F.held && (acc.some(a => fits(R, a, c)) || T.some(x => opens(x) && fits(R, x.c, c))); // juuri takaisin otettu kortti odottaa seuraajaansa
-  for (const x of T) if (x.top && toF(x.c) && !held(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) } };
-  if (w != null) { if (toF(w)) return { id: w, l: wl, to: { t: 'found', p: fnd(w) } }; const q = P.filter(p => canTab(R, w, p)); if (q.length) return { id: w, l: wl, to: { t: 'tab', p: q.find(p => F.tab[p].length) ?? q[0] } }; }
+  for (const x of T) if (x.top && toF(x.c) && !held(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) }, why: F.scored[x.c] ? 'Vapauttaa alla olevan kortin.' : 'Antaa pisteitä.' };
+  if (w != null) { if (toF(w)) return { id: w, l: wl, to: { t: 'found', p: fnd(w) }, why: 'Antaa pisteitä.' }; const q = P.filter(p => canTab(R, w, p)); if (q.length) return { id: w, l: wl, to: { t: 'tab', p: q.find(p => F.tab[p].length) ?? q[0] }, why: 'Tuo pakan kortin peliin.' }; }
   // 4. pakasta löytyy vielä käyttökelpoinen kortti
   if (acc.some(c => toF(c) || P.some(p => canTab(R, c, p)))) return { draw: true };
   // 5. siirto, joka vapauttaa jotain
   const king = has(R, 'kruunu') || acc.some(c => rank(c) === 13) || T.some(x => x.i > 0 && rank(x.c) === 13);
+  for (const x of T) { const q = P.find(q => q !== x.p && F.tab[q].length && haunts(R, last(F.tab[q])) && canTab(R, x.c, q)); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q }, why: 'Aavekortti antaa pisteitä.' }; }
   for (const x of T) {
     const helps = x.i === 0 ? king : toF(x.b) || acc.some(a => fits(R, a, x.b)) || !fits(R, x.c, x.b);
-    if (helps) { const q = goal(x, x.i > 0); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q } }; }
+    if (helps) { const q = goal(x, x.i > 0); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q }, why: x.i === 0 ? 'Tyhjentää sarakkeen.' : toF(x.b) ? 'Alta vapautuva kortti sopii peruspinoon.' : acc.some(a => fits(R, a, x.b)) ? 'Tekee paikan pakan kortille.' : 'Järjestää tukkeutuneen jonon.' }; }
   }
   // 6. kortti takaisin peruspinosta
   for (let f = 0; f < 4; f++) {
     const c = last(F.found[f]); if (c == null) continue; const q = P.find(p => canTab(R, c, p)); if (q === undefined) continue;
     const h = { id: c, l: { t: 'found', p: f, idx: F.found[f].length - 1 }, to: { t: 'tab', p: q }, back: true };
-    const a = acc.find(a => fits(R, a, c)); if (a != null) return Object.assign(h, a === w ? { then: a } : {});
-    const x = T.find(x => opens(x) && x.p !== q && fits(R, x.c, c)); if (x) return Object.assign(h, { then: x.c });
+    const a = acc.find(a => fits(R, a, c)); if (a != null) return Object.assign(h, a === w ? { then: a, why: 'Tuo pakan kortin peliin.' } : { why: 'Tekee paikan pakan kortille.' });
+    const x = T.find(x => opens(x) && x.p !== q && fits(R, x.c, c)); if (x) return Object.assign(h, { then: x.c, why: 'Paljastaa piilokortin.' });
   }
   return null;
 }
@@ -393,7 +399,7 @@ function endFloor(R) {
   }
 }
 const maxCandles = R => (R.omen === 'sormet' ? 4 : 3) - (R.asc >= 2 ? 1 : 0);
-const price = (R, p) => (p + (R.asc >= 2 ? 1 : 0)) * (R.omen === 'kuume' ? 2 : 1);
+const price = (R, p) => p + (R.asc >= 2 ? 1 : 0) + (R.omen === 'kuume' ? 2 : 0);
 function stockShop(R) {
   const S = shuffle(freeRelics(R)).slice(0, 2).map(k => ({ t: 'relic', k, p: price(R, RELICS[k].p) }));
   const k = pick(Object.keys(POTIONS)); S.push({ t: 'potion', k, p: price(R, POTIONS[k].p) });
