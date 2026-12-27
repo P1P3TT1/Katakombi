@@ -1,6 +1,6 @@
 /* ===== Pelilogiikka (ei DOMia) ===== */
 const G = (() => {
-const FLOORS = 9, POTS = 3, VER = 6;
+const FLOORS = 9, POTS = 3, VER = 7;
 const QUOTA = [120, 200, 300, 420, 560, 720, 950, 1200, 1450];
 const RELICS = {
   lapio:   { n: 'Kaivajan lapio',   p: 6, d: 'Piilokortin paljastus antaa kolminkertaiset pisteet.' },
@@ -23,7 +23,7 @@ const RELICS = {
   muste:   { n: 'Musta vaha',       p: 5, d: 'Kynttilän polttaminen nostaa kaiun kattoonsa.' },
   kello:   { n: 'Rikkinäinen kello', p: 7, d: 'Joka neljäs nosto ei laske kaikua.' },
   kaivo:   { n: 'Toivomuskaivo',    p: 6, d: 'Kun kaiku nousee kattoonsa, saat kaksi kolikkoa. Toimii kolmesti kerroksessa.' },
-  avain:   { n: 'Luuavain',         p: 5, d: 'Jokainen tyhjä sarake kerroksen lopussa antaa kaksi kolikkoa.' },
+  avain:   { n: 'Luuavain',         p: 5, d: 'Jokainen tyhjä sarake kerroksen lopussa antaa kaksi kolikkoa, enintään kuusi.' },
   kartta:  { n: 'Rottien kartta',   p: 4, d: 'Kerrosten välissä on valittavana kolme ovea.' },
   orpo:    { n: 'Yksinäinen liekki', p: 7, d: 'Pisteet kaksinkertaistuvat, kun kynttilöitä on enintään yksi.' },
   naula:   { n: 'Arkun naula',      p: 6, d: 'Kirotut kortit antavat 30 pistettä eivätkä nollaa kaikua. Kiroaa heti kolme korttia.' }
@@ -376,7 +376,7 @@ function endFloor(R) {
   coins(F.turns, 'Käyttämättä jääneet kierrokset');
   if (has(R, 'arkku')) coins(3, 'Pieni arkku');
   if (F.boss) { coins(5, 'Vartija voitettu'); R.stats.bosses++; }
-  if (has(R, 'avain')) coins(2 * F.tab.filter(t => !t.length).length, 'Luuavain');
+  if (has(R, 'avain')) coins(Math.min(6, 2 * F.tab.filter(t => !t.length).length), 'Luuavain');
   if (F.rew === 'kolikot') coins(5, 'Oven palkkio');
   if (F.rew === 'aarre') {
     const k = pick(freeRelics(R));

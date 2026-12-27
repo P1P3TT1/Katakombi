@@ -212,7 +212,7 @@ textarea{width:100%;margin-top:8px;font:17px/1.3 var(--body);color:var(--ink);ba
 <script>
 /* ===== Pelilogiikka (ei DOMia) ===== */
 const G = (() => {
-const FLOORS = 9, POTS = 3, VER = 6;
+const FLOORS = 9, POTS = 3, VER = 7;
 const QUOTA = [120, 200, 300, 420, 560, 720, 950, 1200, 1450];
 const RELICS = {
   lapio:   { n: 'Kaivajan lapio',   p: 6, d: 'Piilokortin paljastus antaa kolminkertaiset pisteet.' },
@@ -235,7 +235,7 @@ const RELICS = {
   muste:   { n: 'Musta vaha',       p: 5, d: 'Kynttilän polttaminen nostaa kaiun kattoonsa.' },
   kello:   { n: 'Rikkinäinen kello', p: 7, d: 'Joka neljäs nosto ei laske kaikua.' },
   kaivo:   { n: 'Toivomuskaivo',    p: 6, d: 'Kun kaiku nousee kattoonsa, saat kaksi kolikkoa. Toimii kolmesti kerroksessa.' },
-  avain:   { n: 'Luuavain',         p: 5, d: 'Jokainen tyhjä sarake kerroksen lopussa antaa kaksi kolikkoa.' },
+  avain:   { n: 'Luuavain',         p: 5, d: 'Jokainen tyhjä sarake kerroksen lopussa antaa kaksi kolikkoa, enintään kuusi.' },
   kartta:  { n: 'Rottien kartta',   p: 4, d: 'Kerrosten välissä on valittavana kolme ovea.' },
   orpo:    { n: 'Yksinäinen liekki', p: 7, d: 'Pisteet kaksinkertaistuvat, kun kynttilöitä on enintään yksi.' },
   naula:   { n: 'Arkun naula',      p: 6, d: 'Kirotut kortit antavat 30 pistettä eivätkä nollaa kaikua. Kiroaa heti kolme korttia.' }
@@ -588,7 +588,7 @@ function endFloor(R) {
   coins(F.turns, 'Käyttämättä jääneet kierrokset');
   if (has(R, 'arkku')) coins(3, 'Pieni arkku');
   if (F.boss) { coins(5, 'Vartija voitettu'); R.stats.bosses++; }
-  if (has(R, 'avain')) coins(2 * F.tab.filter(t => !t.length).length, 'Luuavain');
+  if (has(R, 'avain')) coins(Math.min(6, 2 * F.tab.filter(t => !t.length).length), 'Luuavain');
   if (F.rew === 'kolikot') coins(5, 'Oven palkkio');
   if (F.rew === 'aarre') {
     const k = pick(freeRelics(R));
@@ -756,6 +756,9 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.8', d: '2026-12-28', n: 'Luuavain maltillistui', l: [
+    'Luuavain antaa kerroksesta enintään kuusi kolikkoa. Tyhjäksi pelattu pöytä antoi niitä neljätoista, ja loppuretkestä tuli liian helppo.',
+    'Korjattu: keskeneräinen retki saattoi kadota, jos pelin sulki alkuruudussa ennen retken jatkamista.'] },
   { v: '1.7', d: '2026-12-27', n: 'Jaa päivän retki', l: [
     'Päivän retken tuloksen voi kopioida ja lähettää viestinä. Nappi on retken lopussa ja Päivän retki -ikkunassa, jossa näkyy päivän paras tulos.'] },
   { v: '1.6', d: '2026-12-27', n: 'Eloa alkuruutuun', l: [
@@ -1265,7 +1268,8 @@ $('shop').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 new ResizeObserver(() => { if (!R || $('game').hidden || drag) return; board.classList.add('noanim'); layout(); render(); void board.offsetWidth; board.classList.remove('noanim'); }).observe(table);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !$('game').hidden && !dlg.open) { e.preventDefault(); $('undo').click(); } });
 M = Object.assign(M, fetchS(META) || {}); asc = M.asc; if (M.last) { hero = M.last.hero; asc = M.last.asc; }
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+/* Alkuruudussa retkeä ei ole vielä ladattu (R on null), eikä tallennettua retkeä saa silloin pyyhkiä */
+document.addEventListener('visibilitychange', () => { if (document.hidden && R) save(); });
 title();
 /* Edistyminen seuraa mukana laitteelta toiselle */
 LOG.whenDb(async db => {

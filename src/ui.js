@@ -475,7 +475,8 @@ $('shop').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 new ResizeObserver(() => { if (!R || $('game').hidden || drag) return; board.classList.add('noanim'); layout(); render(); void board.offsetWidth; board.classList.remove('noanim'); }).observe(table);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !$('game').hidden && !dlg.open) { e.preventDefault(); $('undo').click(); } });
 M = Object.assign(M, fetchS(META) || {}); asc = M.asc; if (M.last) { hero = M.last.hero; asc = M.last.asc; }
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+/* Alkuruudussa retkeä ei ole vielä ladattu (R on null), eikä tallennettua retkeä saa silloin pyyhkiä */
+document.addEventListener('visibilitychange', () => { if (document.hidden && R) save(); });
 title();
 /* Edistyminen seuraa mukana laitteelta toiselle */
 LOG.whenDb(async db => {
