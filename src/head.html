@@ -35,6 +35,11 @@ svg{display:block}
 .flame .halo{transform-origin:50% 50%;animation:glow calc(var(--t)*1.3) var(--d) ease-in-out infinite}
 @keyframes lick{0%,100%{transform:none}14%{transform:scale(.94,1.08) skewX(-4deg)}29%{transform:scale(1.05,.93) skewX(3deg)}43%{transform:scale(.92,1.16) skewX(6deg)}58%{transform:scale(1.04,.96) skewX(-2deg)}72%{transform:scale(.95,1.1) skewX(-7deg)}86%{transform:scale(1.03,.95) skewX(2deg)}}
 @keyframes glow{0%,100%{transform:none;opacity:.85}30%{transform:scale(1.1);opacity:1}55%{transform:scale(.95);opacity:.7}78%{transform:scale(1.06);opacity:.95}}
+.skull{transform-box:fill-box;transform-origin:50% 70%}.stare{opacity:0}
+.skull.clack{animation:nod-skull .85s}.skull.clack .jaw{animation:clack .85s}.skull.clack .stare{animation:stare 1.2s}
+@keyframes clack{0%,24%,48%,72%,100%{transform:none}12%{transform:translateY(6px)}36%{transform:translateY(5px)}60%{transform:translateY(4px)}}
+@keyframes nod-skull{0%,100%{transform:none}12%{transform:rotate(-5deg)}36%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}}
+@keyframes stare{0%,100%{opacity:0}10%,60%{opacity:1}}
 #title header{position:relative;text-align:center;padding-top:clamp(62px,9vh,84px)}
 #corner{position:absolute;z-index:1;top:calc(10px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px}
 #corner button{width:46px;height:46px;padding:0;border-radius:23px;background:#260a13;display:grid;place-items:center;font:700 27px/1 var(--big)}#corner svg{width:28px;height:28px}
@@ -166,7 +171,7 @@ textarea{width:100%;margin-top:8px;font:17px/1.3 var(--body);color:var(--ink);ba
 #dlg dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0 0 8px}#dlg dd{margin:0;font-weight:700}
 @media(min-width:560px){.loot{grid-template-columns:1fr 1fr}}
 @media(max-height:620px){#warn:not(.boss){display:none}#start{padding-top:12vh}}
-@media(prefers-reduced-motion:reduce){.flame *{animation:none!important}*{transition:none!important;animation-duration:.01s!important}.pop{animation:pop .95s steps(1) forwards!important}}
+@media(prefers-reduced-motion:reduce){.flame *{animation:none!important}.skull.clack,.skull.clack .jaw{animation:none!important}.skull.clack .stare{animation-duration:1.2s!important}*{transition:none!important;animation-duration:.01s!important}.pop{animation:pop .95s steps(1) forwards!important}}
 </style>
 </head>
 <body>
