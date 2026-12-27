@@ -1,6 +1,8 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.7', d: '2026-12-27', n: 'Jaa päivän retki', l: [
+    'Päivän retken tuloksen voi kopioida ja lähettää viestinä. Nappi on retken lopussa ja Päivän retki -ikkunassa, jossa näkyy päivän paras tulos.'] },
   { v: '1.6', d: '2026-12-27', n: 'Eloa alkuruutuun', l: [
     'Kynttilöiden liekit lepattavat ja valaisevat ympäristöään.',
     'Peliin tuli tämä muutosloki. Alkuruudusta näkee, milloin peliä on viimeksi päivitetty.',

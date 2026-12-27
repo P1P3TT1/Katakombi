@@ -170,10 +170,37 @@ function omen(seed) {
 }
 const guardRun = f => saved() ? ask('<h2>Uusi retki?</h2><p>Keskeneräinen retki päättyy.</p>', [['Aloita uusi', f, 1], ['Takaisin']]) : f();
 $('new').onclick = () => guardRun(fresh);
+/* Päivän retken asetukset ja jaettava tulos. res = päivän paras päättynyt yritys: voitto, kerros, pisteet, kaiku */
+const dayRun = d => { const h = G.hash('paiva' + d); return { hk: Object.keys(G.HEROES)[h % 3], om: G.omens('paiva' + d)[0], a: (h >>> 4) % 4 }; };
+const better = (a, b) => !a || !b ? a || b : ((a.won ? 1 : 0) - (b.won ? 1 : 0) || a.floor - b.floor || a.pts - b.pts) >= 0 ? a : b;
+function shareText(d, r) {
+  const { hk, om, a } = dayRun(d), done = r.won ? G.FLOORS : r.floor - 1;
+  return [`Katakombi – päivän retki ${fiDay(d)}`, `${G.HEROES[hk].n}, taso ${a + 1}, enne: ${G.OMENS[om].n}`,
+    '🟩'.repeat(done) + (r.won ? '' : '🟥' + '⬛'.repeat(G.FLOORS - r.floor)), r.won ? 'Voitto!' : `Matka päättyi kerrokseen ${r.floor} / ${G.FLOORS}`,
+    `Pisteitä ${nf(r.pts)}, suurin kaiku ×${r.kombi}`, 'Kokeile samaa jakoa: https://p1p3tt1.github.io/Katakombi/'].join('\n');
+}
+const copyBtn = '<button id="copy" aria-live="polite">Kopioi tulos</button>';
+/* Leikepöytä voi olla estetty upotetussa sivussa. Silloin kokeillaan vanhaa tapaa, ja viimeisenä teksti näytetään valittuna. */
+function wireCopy(text) {
+  const b = $('copy'); if (!b) return;
+  b.onclick = async () => {
+    let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {}
+    if (!b.isConnected) return;
+    let t = $('copyText');
+    if (!ok) {
+      if (!t) { t = document.createElement('textarea'); t.id = 'copyText'; t.rows = 7; t.readOnly = true; t.value = text; t.setAttribute('aria-label', 'Päivän retken tulos'); b.after(t); }
+      t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (_) {}
+    }
+    if (ok && t) { t.remove(); b.focus(); }
+    b.textContent = ok ? 'Tulos kopioitu' : 'Kopioi teksti alta';
+    if (ok) setTimeout(() => { b.textContent = 'Kopioi tulos'; }, 2500);
+  };
+}
 $('daily').onclick = () => {
-  const d = day(), h = G.hash('paiva' + d), hk = Object.keys(G.HEROES)[h % 3], om = G.omens('paiva' + d)[0], a = (h >>> 4) % 4;
-  ask(`<h2>Päivän retki</h2><p>Sama jako koko päivän, joten voit yrittää samaa retkeä uudelleen. Kaikki aarteet ovat mukana.</p><dl><dt>Kulkija</dt><dd class="mugged">${face(hk)}${G.HEROES[hk].n}</dd><dt>Taso</dt><dd>${a + 1}. ${G.TIERS[a].n}</dd><dt>Enne</dt><dd>${G.OMENS[om].n}</dd></dl><p class="om">${omenHtml(om)}</p>`,
+  const d = day(), { hk, om, a } = dayRun(d), res = (M.daily[d] || {}).res;
+  ask(`<h2>Päivän retki</h2><p>Sama jako koko päivän, joten voit yrittää samaa retkeä uudelleen. Kaikki aarteet ovat mukana.</p><dl><dt>Kulkija</dt><dd class="mugged">${face(hk)}${G.HEROES[hk].n}</dd><dt>Taso</dt><dd>${a + 1}. ${G.TIERS[a].n}</dd><dt>Enne</dt><dd>${G.OMENS[om].n}</dd></dl><p class="om">${omenHtml(om)}</p>${res ? `<h3>Paras tuloksesi tänään</h3><p>${res.won ? 'Voitto' : `Kerros ${res.floor}`}, ${nf(res.pts)} pistettä</p>${copyBtn}` : ''}`,
     [['Lähde matkaan', () => guardRun(() => begin({ seed: 'paiva' + d, hero: hk, asc: a, omen: om, daily: d, unl: G.LOCKED.slice() })), 1], ['Takaisin']]);
+  if (res) wireCopy(shareText(d, res));
 };
 $('cont').onclick = () => { const s = saved(); if (!s) return title(); const old = s.R.v === 1; R = G.migrate(s.R); undoS = old ? [] : s.undoS || []; LOG.load(s.log);
   if (R.phase === 'shop') shop(); else { enter(false); if (!s.log || !s.log.T) LOG.floor(R); } };
@@ -409,13 +436,16 @@ function descend() {
 function end(won, quit) {
   clearTimeout(stT); R.phase = won ? 'won' : 'dead'; store(KEY, null); LOG.end(R, won ? 'voitto' : quit ? 'luovutus' : 'umpikuja');
   const rec = R.stats.pts > M.pts, opened = won && !R.daily && R.asc === M.asc && M.asc < G.TIERS.length - 1; M.pts = Math.max(M.pts, R.stats.pts);
-  if (won) { M.wins++; if (opened) M.asc++; M.heroes[R.hero] = Math.max(M.heroes[R.hero] || 0, R.asc + 1); if (R.daily) M.daily[R.daily].won = true; } meta();
+  if (won) { M.wins++; if (opened) M.asc++; M.heroes[R.hero] = Math.max(M.heroes[R.hero] || 0, R.asc + 1); if (R.daily) M.daily[R.daily].won = true; }
+  const res = R.daily ? { won, floor: R.floor, pts: R.stats.pts, kombi: R.stats.kombi } : null;
+  if (res) { const t = M.daily[R.daily] = M.daily[R.daily] || { floor: R.floor }; t.res = better(t.res, res); } meta();
   const miss = R.F.quota - R.F.score, again = () => { hero = M.best >= G.HEROES[R.hero].need ? R.hero : hero; if (opened) asc = M.asc; else asc = Math.min(R.daily ? asc : R.asc, M.asc); fresh(); };
   ask(`${R.F.boss ? foeSvg(R.F.boss, won ? 'big fallen' : 'big') : '<div class="pic"><svg viewBox="0 0 48 48"><use href="#skull"/></svg></div>'}<h2>${won ? 'Katakombi on voitettu' : 'Kynttilä sammui'}</h2>
   <p>${won ? `${G.BOSS[R.F.boss].n} kaatui ja pääset takaisin päivänvaloon.` + (opened ? ` Taso ${M.asc + 1} avautui: ${G.TIERS[M.asc].d}` : '') : `Retki päättyi kerrokseen ${R.floor}.${miss > 0 ? ` Tavoitteesta jäi puuttumaan ${nf(miss)} pistettä.` : ''}`}</p>
-  <dl><dt>Pisteitä</dt><dd>${nf(R.stats.pts)}${rec ? ' (ennätys)' : ''}</dd><dt>Suurin kaiku</dt><dd>×${R.stats.kombi}</dd><dt>Kortteja peruspinoihin</dt><dd>${R.stats.cards}</dd><dt>Kynttilöitä poltettu</dt><dd>${R.stats.burnt}</dd></dl>
+  <dl><dt>Pisteitä</dt><dd>${nf(R.stats.pts)}${rec ? ' (ennätys)' : ''}</dd><dt>Suurin kaiku</dt><dd>×${R.stats.kombi}</dd><dt>Kortteja peruspinoihin</dt><dd>${R.stats.cards}</dd><dt>Kynttilöitä poltettu</dt><dd>${R.stats.burnt}</dd></dl>${res ? copyBtn : ''}
   ${LOG.mine && LOG.on ? `<h3>Miltä retki tuntui?</h3><div class="feel">${['Liian helppo', 'Sopiva', 'Liian vaikea', 'Epäreilu', 'Tylsä', 'Hauska'].map(t => `<button data-f="${t}" aria-pressed="false">${t}</button>`).join('')}</div><textarea id="note" rows="2" maxlength="600" placeholder="Huomioita kehittäjälle" aria-label="Huomioita kehittäjälle"></textarea>` : ''}`,
   [['Uusi retki', again, 1], ['Alkuvalikkoon', title]], true);
+  if (res) wireCopy(shareText(R.daily, res));
   const fl = dlg.querySelector('.feel'); if (!fl) return;
   fl.onclick = e => { const b = e.target.closest('button'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); LOG.note({ feel: [...fl.querySelectorAll('[aria-pressed=true]')].map(x => x.dataset.f) }); };
   $('note').onchange = e => LOG.note({ note: e.target.value });
@@ -455,7 +485,7 @@ LOG.whenDb(async db => {
     for (const k of ['best', 'wins', 'asc', 'pts', 'runs']) M[k] = Math.max(+M[k] || 0, +P[k] || 0);
     M.feats = Object.keys(FEATS).filter(k => M.feats.includes(k) || (P.feats || []).includes(k));
     for (const k in P.heroes || {}) M.heroes[k] = Math.max(M.heroes[k] || 0, P.heroes[k]);
-    for (const k in P.daily || {}) { const a = M.daily[k] || { floor: 0 }, b = P.daily[k]; M.daily[k] = { floor: Math.max(a.floor, b.floor), ...(a.won || b.won ? { won: true } : {}) }; }
+    for (const k in P.daily || {}) { const a = M.daily[k] || { floor: 0 }, b = P.daily[k], res = better(a.res, b.res); M.daily[k] = { floor: Math.max(a.floor, b.floor), ...(a.won || b.won ? { won: true } : {}), ...(res ? { res } : {}) }; }
     ready = true; meta(); if (!$('title').hidden && !dlg.open) { if (!M.last) asc = M.asc; title(); }
   } catch (_) {}
 });
