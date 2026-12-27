@@ -70,7 +70,12 @@ function vault(cols, x = 200, y = 300) {
     return `<path d="${d}" fill="${c}"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="13" stroke-dasharray="30 3"/>`; }).join('');
 }
 const skull = (x, y, s) => `<ellipse cx="${x}" cy="${y}" rx="${s * .72}" ry="${s * .8}" fill="#1a060d"/><use href="#skull" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}"/>`;
-const stick = (x, y, h) => `<path d="M${x} ${y - 22}c9 10 9 20 0 21-9-1-9-11 0-21z" fill="#ffe39a"/><path d="M${x - 8} ${y}h16v${h}h-16z" fill="#fbeedd"/><path d="M${x + 2} ${y}h6v${h}h-6z" fill="#d9a58f"/>`;
+/* Liekki lepattaa CSS:llä. Jokaisella kynttilällä on oma rytminsä, jotta ne eivät liiku samaan tahtiin. */
+let flames = 0;
+const flame = (x, y) => { const t = [2.3, 2.9, 2.6, 3.3][flames % 4], d = -[0, 1.1, .5, 1.9][flames++ % 4];
+  return `<g class="flame" style="--t:${t}s;--d:${d}s"><g class="halo" fill="#ffd766"><circle cx="${x}" cy="${y - 11}" r="34" opacity=".13"/><circle cx="${x}" cy="${y - 11}" r="20" opacity=".2"/></g>
+  <path d="M${x} ${y + 1}v-6" stroke="#260a13" stroke-width="2"/><path class="tongue" d="M${x} ${y - 24}c10 11 9 22 0 23-9-1-10-12 0-23z" fill="#ffc04d"/><path class="core" d="M${x} ${y - 14}c5 6 5 12 0 12.500-5-.5-5-6.500 0-12.500z" fill="#fff6d2"/></g>`; };
+const stick = (x, y, h) => `${flame(x, y)}<path d="M${x - 8} ${y}h16v${h}h-16z" fill="#fbeedd"/><path d="M${x + 2} ${y}h6v${h}h-6z" fill="#d9a58f"/>`;
 $('scene').innerHTML = '<rect width="400" height="800" fill="#260a13"/><g transform="translate(0 -78)">' + vault(['#3a101d', '#54182a', '#7d2a36', '#ab4640', '#d97a55', '#f9dfa9'], 200, 330) +
   '<path d="M132 900l30-330h76l30 330z" fill="#ab4640"/>' + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${162 - i * 4} ${572 + i * 40}h${76 + i * 8}v${8 + i * 2}h-${76 + i * 8}z" fill="#54182a"/>`).join('') +
   '<path d="M200 418c-13 0-17 12-16 24-14 20-19 70-20 122h72c-1-52-6-102-20-122 1-12-3-24-16-24z" fill="#260a13"/><path d="M200 418c13 0 17 12 16 24 14 20 19 70 20 122h-22c2-60-2-110-14-146z" fill="#54182a"/><g transform="translate(198 474) scale(.7)">' + stick(0, 0, 36) +
