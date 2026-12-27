@@ -21,7 +21,16 @@ Avaa `index.html` selaimessa. Peli on yksi tiedosto, eikä se tarvitse palvelint
 | `src/log.js` | Pelitietojen tallennus |
 | `src/foes.js` | Vartijoiden kuvat |
 | `src/heroes.js` | Kulkijoiden muotokuvat |
+| `src/news.js` | Muutosloki, joka näkyy pelin alkuruudussa |
 | `src/ui.js` | Käyttöliittymä |
+
+### Muutosten tekeminen
+
+1. Tee muutokset omaan haaraan ja kokoa toisiinsa liittyvät asiat samaan pull requestiin.
+2. Lisää pelaajalle näkyvistä muutoksista merkintä `src/news.js`-tiedoston alkuun: versio, päivämäärä ja muutokset lyhyesti.
+3. Aja `./build.sh` ja lisää myös uusi `index.html` committiin.
+
+### Tasapainon mittaaminen
 
 Tasapainoa voi mitata simulaatiolla, jossa botti pelaa retkiä (tarvitsee Node.js:n):
 

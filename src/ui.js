@@ -125,13 +125,20 @@ function title() {
   const s = saved(); show('title');
   $('cont').hidden = !s; if (s) $('cont').textContent = `Jatka: kerros ${s.R.floor}`;
   $('new').className = s ? '' : 'go';
-  const t = M.daily[day()], n = streak(); $('daily').textContent = 'Päivän retki' + (t ? (t.won ? ', voitettu' : `, kerros ${t.floor}`) : '') + (n > 1 ? ` (${n} päivää putkeen)` : '');
+  newsLine(); const t = M.daily[day()], n = streak(); $('daily').textContent = 'Päivän retki' + (t ? (t.won ? ', voitettu' : `, kerros ${t.floor}`) : '') + (n > 1 ? ` (${n} päivää putkeen)` : '');
 }
 /* Valintaikkuna: kortit, joista yhtä napautetaan */
 function choose(html, items, acts, fn) {
   ask(html + `<div class="opts">${items.map((o, i) => `<button data-i="${i}" ${o.off ? 'disabled' : ''} aria-pressed="${!!o.on}"><b>${o.t}</b><span>${o.d}</span></button>`).join('')}</div>`, acts);
   dlg.querySelector('.opts').onclick = e => { const b = e.target.closest('button'); if (b) { dlg.close(); fn(+b.dataset.i); } };
 }
+/* Muutosloki: piste näkyy, kunnes uusin versio on katsottu */
+const fiDay = d => d.split('-').reverse().map(Number).join('.');
+function newsLine() { $('news').innerHTML = `${M.seen === NEWS[0].v ? '' : '<i></i>'}<span>Päivitetty ${fiDay(NEWS[0].d)}</span>`; $('news').setAttribute('aria-label', `Mitä uutta? Päivitetty ${fiDay(NEWS[0].d)}`); }
+$('news').onclick = () => {
+  M.seen = NEWS[0].v; store(META, M); newsLine();
+  ask(`<h2>Mitä uutta?</h2>${NEWS.map(x => `<p class="ver"><span>Versio ${x.v}</span><span>${fiDay(x.d)}</span></p><h3>${x.n}</h3><ul>${x.l.map(t => `<li>${t}</li>`).join('')}</ul>`).join('')}`, [['Sulje', null, 1]]);
+};
 $('rules').onclick = () => ask(RULES, [['Sulje', null, 1]]);
 const omenHtml = k => `<em>${G.OMENS[k].d}</em> <i>${G.OMENS[k].m}</i>`;
 function begin(o) {
