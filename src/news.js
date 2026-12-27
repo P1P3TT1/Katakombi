@@ -1,0 +1,33 @@
+/* ===== Muutosloki =====
+   Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
+const NEWS = [
+  { v: '1.6', d: '2026-12-27', n: 'Eloa alkuruutuun', l: [
+    'Kynttilöiden liekit lepattavat ja valaisevat ympäristöään.',
+    'Peliin tuli tämä muutosloki. Alkuruudusta näkee, milloin peliä on viimeksi päivitetty.',
+    'Katakombin seinissä voi piillä myös salaisuus.'] },
+  { v: '1.5', d: '2026-12-27', n: 'Houkuttelevammat enteet', l: [
+    'Enteen valinnasta saa kolme kolikkoa, ja enteiden vahvuuksia on tasattu.',
+    'Aavekortti antaa pisteitä, kun sen päälle pinotaan kortti.',
+    'Riimukortit ja Äänirauta nostavat kaikua myös silloin, kun pöytä on auki.',
+    'Vihje kertoo, mitä hyötyä siirrosta on.'] },
+  { v: '1.4', d: '2026-12-27', n: 'Kulkijat saivat kasvot', l: [
+    'Jokaisella kulkijalla on oma muotokuva.',
+    'Kulkija ja vaikeustaso valitaan vasta uuden retken alussa, joten alkuruutu on selkeämpi.',
+    'Korjattu: piilokortti saattoi vilahtaa näkyviin, kun sitä yritti siirtää.',
+    'Korjattu: vartijan puhekupla jäi puhelimessa korttien alle.'] },
+  { v: '1.3', d: '2026-12-27', n: 'Reilummat kynttilät', l: [
+    'Kynttilän polttaminen säilyttää näkyvät jonot ja avaa pelin aina uudelleen.',
+    'Kynttilöitä on aiempaa vähemmän, ja jokainen ostettu maksaa edellistä enemmän.',
+    'Umpikujassa peli tarjoaa taikoja, joista on apua, ja kertoo, kun mitään ei ole enää tehtävissä.'] },
+  { v: '1.2', d: '2026-12-27', n: 'Vartijat astuvat esiin', l: [
+    'Kuudella vartijalla on omat kuvat, ja ne reagoivat, kun niiden sääntö osuu.',
+    'Uusi Vihje-nappi näyttää seuraavan hyödyllisen siirron.',
+    'Kun pöytä on auki, loput kortit pelataan ilman kaikua. Loppukerrosten tavoitteet nousivat.'] },
+  { v: '1.1', d: '2026-12-27', n: 'Enteet ja vaikeustasot', l: [
+    'Kahdeksan vaikeustasoa, joista jokainen lisää uuden säännön.',
+    'Retken alussa voi valita enteen, joka muuttaa koko retkeä.',
+    'Mukaan tulivat päivän retki, saavutukset, päiväkirja ja kolme uutta vartijaa.',
+    'Kombi on nyt kaiku.'] },
+  { v: '1.0', d: '2026-12-27', n: 'Katakombi avautuu', l: [
+    'Yhdeksän kerrosta, 15 aarretta, neljä taikaa, lumotut kortit, kolme kulkijaa ja kolme vartijaa.'] }
+];

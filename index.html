@@ -41,6 +41,9 @@ svg{display:block}
 @keyframes nod-skull{0%,100%{transform:none}12%{transform:rotate(-5deg)}36%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}}
 @keyframes stare{0%,100%{opacity:0}10%,60%{opacity:1}}
 #title header{position:relative;text-align:center;padding-top:clamp(62px,9vh,84px)}
+#start #news{justify-self:center;width:auto;min-height:44px;padding:4px 16px;font:400 16px/1.2 var(--body);background:#260a13;display:flex;align-items:center;gap:8px;margin-bottom:-8px}
+#news i{width:9px;height:9px;border-radius:50%;background:var(--ver)}
+#dlg .ver{display:flex;justify-content:space-between;gap:12px;font-size:16px;color:var(--dim);margin:18px 0 0}#dlg .ver+h3{margin-top:0}
 #corner{position:absolute;z-index:1;top:calc(10px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px}
 #corner button{width:46px;height:46px;padding:0;border-radius:23px;background:#260a13;display:grid;place-items:center;font:700 27px/1 var(--big)}#corner svg{width:28px;height:28px}
 #title h1{font-size:clamp(58px,17vw,92px);text-shadow:0 3px 0 #260a13}
@@ -189,6 +192,7 @@ textarea{width:100%;margin-top:8px;font:17px/1.3 var(--body);color:var(--ink);ba
   <div id="start">
     <div class="two"><button id="cont" class="go">Jatka retkeä</button><button id="new" class="go">Uusi retki</button></div>
     <button id="daily">Päivän retki</button>
+    <button id="news"></button>
   </div>
 </section>
 
@@ -749,6 +753,39 @@ const FACES = {
     '<path d="M64 78V46c0-18 30-18 30 0v32l-5-5-5 5-5-5-5 5-5-5z" fill="#c9f5e6"/><path d="M81 33c8 1 13 5 13 13v32l-5-5-5 5c2-14 2-32-3-45z" fill="#8fd9c0"/><circle cx="74" cy="48" r="2.600" fill="#142743"/><circle cx="84" cy="48" r="2.600" fill="#142743"/><path d="M76 55q3 3 6 0" stroke="#142743" stroke-width="2" fill="none" stroke-linecap="round"/>'
 };
 const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden="true">${FACES[k]}</svg>` : '';
+/* ===== Muutosloki =====
+   Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
+const NEWS = [
+  { v: '1.6', d: '2026-12-27', n: 'Eloa alkuruutuun', l: [
+    'Kynttilöiden liekit lepattavat ja valaisevat ympäristöään.',
+    'Peliin tuli tämä muutosloki. Alkuruudusta näkee, milloin peliä on viimeksi päivitetty.',
+    'Katakombin seinissä voi piillä myös salaisuus.'] },
+  { v: '1.5', d: '2026-12-27', n: 'Houkuttelevammat enteet', l: [
+    'Enteen valinnasta saa kolme kolikkoa, ja enteiden vahvuuksia on tasattu.',
+    'Aavekortti antaa pisteitä, kun sen päälle pinotaan kortti.',
+    'Riimukortit ja Äänirauta nostavat kaikua myös silloin, kun pöytä on auki.',
+    'Vihje kertoo, mitä hyötyä siirrosta on.'] },
+  { v: '1.4', d: '2026-12-27', n: 'Kulkijat saivat kasvot', l: [
+    'Jokaisella kulkijalla on oma muotokuva.',
+    'Kulkija ja vaikeustaso valitaan vasta uuden retken alussa, joten alkuruutu on selkeämpi.',
+    'Korjattu: piilokortti saattoi vilahtaa näkyviin, kun sitä yritti siirtää.',
+    'Korjattu: vartijan puhekupla jäi puhelimessa korttien alle.'] },
+  { v: '1.3', d: '2026-12-27', n: 'Reilummat kynttilät', l: [
+    'Kynttilän polttaminen säilyttää näkyvät jonot ja avaa pelin aina uudelleen.',
+    'Kynttilöitä on aiempaa vähemmän, ja jokainen ostettu maksaa edellistä enemmän.',
+    'Umpikujassa peli tarjoaa taikoja, joista on apua, ja kertoo, kun mitään ei ole enää tehtävissä.'] },
+  { v: '1.2', d: '2026-12-27', n: 'Vartijat astuvat esiin', l: [
+    'Kuudella vartijalla on omat kuvat, ja ne reagoivat, kun niiden sääntö osuu.',
+    'Uusi Vihje-nappi näyttää seuraavan hyödyllisen siirron.',
+    'Kun pöytä on auki, loput kortit pelataan ilman kaikua. Loppukerrosten tavoitteet nousivat.'] },
+  { v: '1.1', d: '2026-12-27', n: 'Enteet ja vaikeustasot', l: [
+    'Kahdeksan vaikeustasoa, joista jokainen lisää uuden säännön.',
+    'Retken alussa voi valita enteen, joka muuttaa koko retkeä.',
+    'Mukaan tulivat päivän retki, saavutukset, päiväkirja ja kolme uutta vartijaa.',
+    'Kombi on nyt kaiku.'] },
+  { v: '1.0', d: '2026-12-27', n: 'Katakombi avautuu', l: [
+    'Yhdeksän kerrosta, 15 aarretta, neljä taikaa, lumotut kortit, kolme kulkijaa ja kolme vartijaa.'] }
+];
 /* ===== Käyttöliittymä ===== */
 {
 const $ = id => document.getElementById(id), KEY = 'katakombi-retki-v1', META = 'katakombi-meta-v1';
@@ -876,13 +913,20 @@ function title() {
   const s = saved(); show('title');
   $('cont').hidden = !s; if (s) $('cont').textContent = `Jatka: kerros ${s.R.floor}`;
   $('new').className = s ? '' : 'go';
-  const t = M.daily[day()], n = streak(); $('daily').textContent = 'Päivän retki' + (t ? (t.won ? ', voitettu' : `, kerros ${t.floor}`) : '') + (n > 1 ? ` (${n} päivää putkeen)` : '');
+  newsLine(); const t = M.daily[day()], n = streak(); $('daily').textContent = 'Päivän retki' + (t ? (t.won ? ', voitettu' : `, kerros ${t.floor}`) : '') + (n > 1 ? ` (${n} päivää putkeen)` : '');
 }
 /* Valintaikkuna: kortit, joista yhtä napautetaan */
 function choose(html, items, acts, fn) {
   ask(html + `<div class="opts">${items.map((o, i) => `<button data-i="${i}" ${o.off ? 'disabled' : ''} aria-pressed="${!!o.on}"><b>${o.t}</b><span>${o.d}</span></button>`).join('')}</div>`, acts);
   dlg.querySelector('.opts').onclick = e => { const b = e.target.closest('button'); if (b) { dlg.close(); fn(+b.dataset.i); } };
 }
+/* Muutosloki: piste näkyy, kunnes uusin versio on katsottu */
+const fiDay = d => d.split('-').reverse().map(Number).join('.');
+function newsLine() { $('news').innerHTML = `${M.seen === NEWS[0].v ? '' : '<i></i>'}<span>Päivitetty ${fiDay(NEWS[0].d)}</span>`; $('news').setAttribute('aria-label', `Mitä uutta? Päivitetty ${fiDay(NEWS[0].d)}`); }
+$('news').onclick = () => {
+  M.seen = NEWS[0].v; store(META, M); newsLine();
+  ask(`<h2>Mitä uutta?</h2>${NEWS.map(x => `<p class="ver"><span>Versio ${x.v}</span><span>${fiDay(x.d)}</span></p><h3>${x.n}</h3><ul>${x.l.map(t => `<li>${t}</li>`).join('')}</ul>`).join('')}`, [['Sulje', null, 1]]);
+};
 $('rules').onclick = () => ask(RULES, [['Sulje', null, 1]]);
 const omenHtml = k => `<em>${G.OMENS[k].d}</em> <i>${G.OMENS[k].m}</i>`;
 function begin(o) {
