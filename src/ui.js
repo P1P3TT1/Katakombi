@@ -97,7 +97,7 @@ $('vault').innerHTML = `<g opacity=".5">${vault(['var(--g)', 'var(--g2)', 'var(-
 const dlg = $('dlg');
 function ask(html, acts, lock) {
   dlg.innerHTML = html + '<div class="acts"></div>';
-  acts.forEach(([t, f, go]) => { const b = document.createElement('button'); b.textContent = t; if (go) b.className = 'go'; b.onclick = () => { dlg.close(); f && f(); }; dlg.lastChild.append(b); });
+  acts.forEach(([t, f, go]) => { const b = document.createElement('button'); b.textContent = t; if (go) b.className = go === 1 ? 'go' : go; b.onclick = () => { dlg.close(); f && f(); }; dlg.lastChild.append(b); });
   dlg.lock = !!lock; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
 dlg.addEventListener('cancel', e => { if (dlg.lock) e.preventDefault(); });
@@ -480,7 +480,12 @@ function mark() {
     [['Tallenna', () => { const t = $('markText').value.replace(/[|\s]+/g, ' ').trim(); LOG.mark(R, t); toast('Kohta merkitty'); }, 1], ['Peruuta']]);
   $('markText').focus();
 }
-$('help').onclick = () => { ask(`<h2>Retkesi</h2>${LOG.mine && LOG.on ? '<button id="mark">Merkitse kohta</button>' : ''}<dl><dt>Kulkija</dt><dd class="mugged">${face(R.hero)}${G.HEROES[R.hero].n}</dd><dt>Taso</dt><dd>${R.asc + 1}. ${G.TIERS[R.asc].n}</dd>${R.omen ? `<dt>Enne</dt><dd>${G.OMENS[R.omen].n}</dd>` : ''}</dl>${R.omen ? `<p class="om">${omenHtml(R.omen)}</p>` : ''}${R.asc ? `<p>${G.TIERS.slice(1, R.asc + 1).map(t => t.d).join(' ')}</p>` : ''}` + RULES, [['Jatka peliä', null, 1], ['Alkuvalikkoon', () => { LOG.tick(); LOG.queue(); save(); title(); }], ['Luovuta retki', () => ask('<h2>Luovutetaanko?</h2><p>Retki päättyy tähän kerrokseen.</p>', [['Luovuta', () => end(false, true)], ['Jatka peliä', null, 1]])]]); if ($('mark')) $('mark').onclick = () => { dlg.close(); mark(); }; };
+$('help').onclick = () => ask(RULES, [['Jatka peliä', null, 1]]);
+/* Retken valikko: toiminnot ensin, tiedot niiden alla, jotta toiminnot näkyvät aina vierittämättä */
+$('menu').onclick = () => {
+  ask('<h2>Retkesi</h2><p>Alkuvalikosta voit palata samaan kohtaan.</p>', [['Jatka peliä', null, 1], ...(LOG.mine && LOG.on ? [['Merkitse kohta', mark]] : []), ['Alkuvalikkoon', () => { LOG.tick(); LOG.queue(); save(); title(); }], ['Luovuta retki', () => ask('<h2>Luovutetaanko?</h2><p>Retki päättyy tähän kerrokseen.</p>', [['Luovuta', () => end(false, true), 'danger'], ['Jatka peliä', null, 1]]), 'danger']]);
+  dlg.insertAdjacentHTML('beforeend', `<dl class="trip"><dt>Kulkija</dt><dd class="mugged">${face(R.hero)}${G.HEROES[R.hero].n}</dd><dt>Taso</dt><dd>${R.asc + 1}. ${G.TIERS[R.asc].n}</dd>${R.omen ? `<dt>Enne</dt><dd>${G.OMENS[R.omen].n}</dd>` : ''}</dl>${R.omen ? `<p class="om">${omenHtml(R.omen)}</p>` : ''}${R.asc ? `<p>${G.TIERS.slice(1, R.asc + 1).map(t => t.d).join(' ')}</p>` : ''}`);
+};
 function stuck() {
   clearTimeout(stT); if (quiet || busy || G.useful(R)) return;
   stT = setTimeout(() => {

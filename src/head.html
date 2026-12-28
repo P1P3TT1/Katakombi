@@ -24,6 +24,7 @@ button{font:600 18px/1.15 var(--body);color:var(--ink);background:var(--g3);bord
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid var(--ver);outline-offset:2px}
 .go{background:var(--ver);color:var(--verink);font-weight:700}
+.danger{background:var(--red);font-weight:700}
 svg{display:block}
 .view{position:fixed;inset:0;padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px))}
 
@@ -97,7 +98,8 @@ svg{display:block}
 #board{position:absolute;top:0;left:50%;touch-action:none}
 #nav{display:flex;gap:8px;padding:8px 0 10px}
 #nav button{flex:1;padding:4px 6px}
-#nav #help{flex:0 0 46px}
+#nav #help,#nav #menu{flex:0 0 46px}#nav #menu{display:grid;place-items:center}#nav #menu svg{width:26px;height:26px}
+@media(max-width:379px){#nav{gap:6px}#nav button{padding:4px 2px;font-size:16px}#nav #help,#nav #menu{flex-basis:44px}}
 .slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.1);background:var(--g2);opacity:.75;display:grid;place-items:center;color:var(--dim);font:500 calc(var(--cw)*.5)/1 var(--big)}
 .card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transition:transform .24s cubic-bezier(.2,.75,.25,1);cursor:pointer}
 .noanim *,.card.drag{transition:none!important}
@@ -169,7 +171,7 @@ svg{display:block}
 #dlg h2{font-size:38px;margin-bottom:8px}
 #dlg p{margin-bottom:10px}
 #dlg ul{margin:0 0 12px;padding-left:20px}#dlg li{margin-bottom:6px}
-#mark,#teach{width:100%;margin-bottom:10px}#teach{margin-bottom:14px}
+#teach{width:100%;margin-bottom:14px}
 #dlg .lh{font-size:32px}#dlg .ver:has(+.lh){margin:0 0 4px}
 #stage{position:relative;isolation:isolate;margin:14px 0 12px;touch-action:none}#stage .card:focus-visible{outline:3px solid var(--ver);outline-offset:2px;border-radius:calc(var(--cw)*.1)}
 #dlg #say{min-height:4.1em;margin:0;font-weight:700}
@@ -192,7 +194,7 @@ svg{display:block}
 .feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.feel button{padding:6px 4px;font-size:16px}.feel [aria-pressed=true]{background:var(--card);color:var(--black)}
 textarea{width:100%;margin-top:8px;font:17px/1.3 var(--body);color:var(--ink);background:var(--g);border:1px solid var(--g3);border-radius:10px;padding:10px;resize:vertical;-webkit-user-select:text;user-select:text}textarea::placeholder{color:var(--dim)}
 #dlg .acts{display:grid;gap:8px;margin-top:14px}
-#dlg dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0 0 8px}#dlg dd{margin:0;font-weight:700}
+#dlg .trip{margin-top:18px}#dlg dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0 0 8px}#dlg dd{margin:0;font-weight:700}
 @media(min-width:560px){.loot{grid-template-columns:1fr 1fr}}
 @media(max-height:480px) and (min-width:560px){#dlg[open]:has(#stage){display:grid;grid-template-columns:1fr 1fr;column-gap:24px;width:min(calc(100% - 28px),760px);align-content:start}#dlg #stage{grid-column:2;grid-row:1/6;margin:0;align-self:center}#dlg:has(#stage)>:not(#stage){grid-column:1}#dlg:has(#stage) .acts{margin:8px 0 0;padding:0;position:static}}
 @media(max-height:620px){#warn:not(.boss){display:none}#start{padding-top:12vh}}
@@ -225,7 +227,7 @@ textarea{width:100%;margin-top:8px;font:17px/1.3 var(--body);color:var(--ink);ba
   <div id="belt" class="belt"></div>
   <p id="warn"></p>
   <main id="table"><div id="foe" hidden><div id="foeArt"></div></div><p id="foeSay" hidden></p><div id="board"></div></main>
-  <nav id="nav"><button id="undo"></button><button id="hint">Vihje</button><button id="burn">Kynttilä</button><button id="quit" class="go" hidden>Päätä retki</button><button id="finish" class="go" hidden>Pelaa loppuun</button><button id="descend" class="go" hidden>Laskeudu</button><button id="help" aria-label="Valikko ja säännöt">?</button></nav>
+  <nav id="nav"><button id="undo"></button><button id="hint">Vihje</button><button id="burn">Kynttilä</button><button id="quit" class="go" hidden>Päätä retki</button><button id="finish" class="go" hidden>Pelaa loppuun</button><button id="descend" class="go" hidden>Laskeudu</button><button id="menu" aria-label="Retken valikko" title="Retken valikko"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><button id="help" aria-label="Säännöt" title="Säännöt">?</button></nav>
 </section>
 
 <section class="view" id="shop" hidden><div id="shopIn"></div></section>

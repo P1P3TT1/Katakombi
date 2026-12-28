@@ -15,7 +15,7 @@ const { chromium } = require('playwright'), URL_ = 'https://katakombi.test/';
   const draw = async p => { await p.locator('.slot').first().click({ position: { x: 9, y: 9 }, force: true }); await p.waitForTimeout(300); };
   const hide = p => p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
   const kept = p => p.evaluate(() => { for (const k in localStorage) { try { const o = JSON.parse(localStorage[k]); if (o.R) return o.R.seed + ' ' + o.R.F.draws; } catch (_) {} } return null; });
-  const quit = async p => { await p.click('#help'); for (let i = 0; i < 2; i++) { await p.click('.acts button:has-text("Luovuta")'); await p.waitForTimeout(200); } };
+  const quit = async p => { await p.click('#menu'); for (let i = 0; i < 2; i++) { await p.click('.acts button:has-text("Luovuta")'); await p.waitForTimeout(200); } };
 
   await run(async open => { const p = await open(); await start(p); await draw(p); const a = await kept(p); await hide(p); check('piilotus kesken pelin', a && await kept(p) === a);
     await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(300); await hide(p); check('piilotus alkuruudussa', await kept(p) === a);

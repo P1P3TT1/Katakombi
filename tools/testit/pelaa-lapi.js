@@ -16,7 +16,7 @@ const play=async(p,max)=>{for(let i=0;i<max;i++){const st=await p.evaluate(()=>(
  if(t==null&&F.waste.length){const c=G.last(F.waste);if([0,1,2,3].some(f=>G.canFound(R,c,f))||P.some(x=>G.canTab(R,c,x)))t=c}
  if(t==null&&st.k){await p.click('#descend');continue}
  await p.evaluate(t=>{const e=t==null?document.querySelector('.slot'):document.querySelector(`.card[data-id="${t}"]`);const b=document.getElementById('board');const o={bubbles:true,clientX:50,clientY:50,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));b.dispatchEvent(new PointerEvent('pointerup',o))},t);
- if(t==null&&!F.stock.length&&!(F.turns&&F.waste.length)){await p.waitForTimeout(700);if(!await p.evaluate(()=>dlg.open)){await p.click('#help');await p.click('.acts button:nth-child(3)');await p.click('.acts button')}}}return 'max'};
+ if(t==null&&!F.stock.length&&!(F.turns&&F.waste.length)){await p.waitForTimeout(700);if(!await p.evaluate(()=>dlg.open)){await p.click('#menu');await p.click('.acts button:has-text("Luovuta")');await p.click('.acts button')}}}return 'max'};
 await (async()=>{const p=await mk(390,844,{best:9,wins:1,asc:7,runs:3,feats:['peili','kello']});
  await p.click('#new');for(let i=0;i<2;i++)await p.click('#easier');await p.click('#harder');await p.click('.acts .go');await p.click('.opts button');
  console.log('retki',await play(p,900));await p.click('.feel button');await p.fill('#note','testi <b>');await p.click('.acts button:nth-child(2)');
