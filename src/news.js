@@ -1,6 +1,10 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.9', d: '2026-12-28', n: 'Umpikuja on oikea umpikuja', l: [
+    'Korjattu: peli saattoi ilmoittaa umpikujasta tai päättää retken, vaikka pöydällä oli vielä usean siirron päässä oleva keino.',
+    'Vihje löytää nyt myös pidemmät siirtosarjat.',
+    'Toivomuskaivo antaa kolikoita myös silloin, kun kaiku on jo täynnä.'] },
   { v: '1.8', d: '2026-12-28', n: 'Luuavain maltillistui', l: [
     'Luuavain antaa kerroksesta enintään kuusi kolikkoa. Tyhjäksi pelattu pöytä antoi niitä neljätoista, ja loppuretkestä tuli liian helppo.',
     'Korjattu: keskeneräinen retki saattoi kadota, jos pelin sulki alkuruudussa ennen retken jatkamista.'] },

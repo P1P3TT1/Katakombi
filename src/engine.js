@@ -1,6 +1,6 @@
 /* ===== Pelilogiikka (ei DOMia) ===== */
 const G = (() => {
-const FLOORS = 9, POTS = 3, VER = 7;
+const FLOORS = 9, POTS = 3, VER = 8;
 const QUOTA = [120, 200, 300, 420, 560, 720, 950, 1200, 1450];
 const RELICS = {
   lapio:   { n: 'Kaivajan lapio',   p: 6, d: 'Piilokortin paljastus antaa kolminkertaiset pisteet.' },
@@ -22,7 +22,7 @@ const RELICS = {
   peili:   { n: 'Halkeillut peili', p: 6, d: 'Kerroksen viisi ensimmäistä peruspinokorttia antavat kolminkertaiset pisteet.' },
   muste:   { n: 'Musta vaha',       p: 5, d: 'Kynttilän polttaminen nostaa kaiun kattoonsa.' },
   kello:   { n: 'Rikkinäinen kello', p: 7, d: 'Joka neljäs nosto ei laske kaikua.' },
-  kaivo:   { n: 'Toivomuskaivo',    p: 6, d: 'Kun kaiku nousee kattoonsa, saat kaksi kolikkoa. Toimii kolmesti kerroksessa.' },
+  kaivo:   { n: 'Toivomuskaivo',    p: 6, d: 'Saat kaksi kolikkoa, kun pisteitä antava siirto täyttää kaiun tai kaiku on jo täynnä. Toimii kolmesti kerroksessa.' },
   avain:   { n: 'Luuavain',         p: 5, d: 'Jokainen tyhjä sarake kerroksen lopussa antaa kaksi kolikkoa, enintään kuusi.' },
   kartta:  { n: 'Rottien kartta',   p: 4, d: 'Kerrosten välissä on valittavana kolme ovea.' },
   orpo:    { n: 'Yksinäinen liekki', p: 7, d: 'Pisteet kaksinkertaistuvat, kun kynttilöitä on enintään yksi.' },
@@ -161,7 +161,7 @@ function bump(R, n, always) {
   if (R.F.open && !always) return;
   const was = R.F.kombi, c = cap(R);
   R.F.kombi = Math.max(was, Math.min(c, was + n)); R.F.peak = Math.max(R.F.peak, R.F.kombi);
-  if (was < c && R.F.kombi >= c && has(R, 'kaivo') && R.F.wells < 3) { R.F.wells++; R.coins += 2; ev.push({ t: 'msg', m: 'Toivomuskaivo antoi kaksi kolikkoa' }); }
+  if (n && R.F.kombi >= c && has(R, 'kaivo') && R.F.wells < 3) { R.F.wells++; R.coins += 2; ev.push({ t: 'msg', m: 'Toivomuskaivo antoi kaksi kolikkoa' }); }
   R.stats.kombi = Math.max(R.stats.kombi, R.F.kombi);
 }
 const haunts = (R, id) => R.omen !== 'aaveet' && R.ench[id] === 'aave' && !(R.F.haunted || []).includes(id);
@@ -261,7 +261,7 @@ function outlook(R, max) {
   const keep = ev, C = JSON.parse(JSON.stringify(R));
   ev = [];
   let got = 0;
-  for (let i = 0; i < 120 && got < max; i++) { const h = hint(C); if (!h) break; if (h.draw) { draw(C); continue; } const e = ev.length; move(C, locate(C.F, h.id), h.to); got += ev.slice(e).filter(x => x.t === 'pts').length; }
+  for (let i = 0; i < 120 && got < max; i++) { const h = quick(C); if (!h) break; if (h.draw) { draw(C); continue; } const e = ev.length; move(C, locate(C.F, h.id), h.to); got += ev.slice(e).filter(x => x.t === 'pts').length; }
   ev = keep; return got;
 }
 function candle(R) {
@@ -282,7 +282,7 @@ function candle(R) {
       const T = T0.map((t, p) => t.slice(cut[p])), pool = shuffle([...S0, ...T0.flatMap((t, p) => t.slice(0, cut[p])), ...T.flatMap(t => t.filter(id => !up0[id]))]);
       pool.forEach(id => F.up[id] = false);
       F.tab = T.map(t => t.map(id => up0[id] ? id : pool.pop())); F.stock = pool;
-      const v = useful(R) ? outlook(R, 2) : -1;
+      const v = quick(R) ? outlook(R, 2) : -1;
       if (!best || v > best.v) best = { v, n, tab: F.tab.map(t => t.slice()), stock: F.stock.slice(), up: F.up.slice() };
       if (best.v >= 2) break;
     }
@@ -334,21 +334,21 @@ function reach(R) {
   }
   return [...s];
 }
-/* Paras löytyvä siirto: { id, l, to, back?, then? } tai { draw: true }. Null, jos mitään hyödyllistä ei ole. */
-function hint(R) {
+/* Nopea vihje säännöillä: { id, l, to, back?, then?, sure? } tai { draw: true }. sure = siirto vie peliä aina eteenpäin. Null, jos säännöt eivät löydä mitään. */
+function quick(R) {
   const F = R.F, P = [0, 1, 2, 3, 4, 5, 6], fnd = c => [0, 1, 2, 3].find(f => canFound(R, c, f)), toF = c => fnd(c) !== undefined;
   let acc = null; const T = [], w = last(F.waste), wl = { t: 'waste', idx: F.waste.length - 1 };
   P.forEach(p => F.tab[p].forEach((c, i) => { const l = { t: 'tab', p, idx: i }; if (movable(R, l)) T.push({ c, l, p, i, b: F.tab[p][i - 1], top: i === F.tab[p].length - 1 }); }));
   const goal = (x, any) => { const o = P.filter(q => q !== x.p && (any || F.tab[q].length) && canTab(R, x.c, q)); return o.find(q => F.tab[q].length) ?? o[0]; };
   const opens = x => x.b != null && !F.up[x.b];
   // 1. paljastavat siirrot, 2. peruspinoon, 3. käännetty kortti pöytään
-  for (const x of T) if (opens(x)) { if (x.top && toF(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) }, why: 'Paljastaa piilokortin.' }; const q = goal(x, true); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q }, why: 'Paljastaa piilokortin.' }; }
+  for (const x of T) if (opens(x)) { if (x.top && toF(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) }, why: 'Paljastaa piilokortin.', sure: true }; const q = goal(x, true); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q }, why: 'Paljastaa piilokortin.', sure: true }; }
   acc = reach(R);
   const held = c => c === F.held && (acc.some(a => fits(R, a, c)) || T.some(x => opens(x) && fits(R, x.c, c))); // juuri takaisin otettu kortti odottaa seuraajaansa
-  for (const x of T) if (x.top && toF(x.c) && !held(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) }, why: F.scored[x.c] ? 'Vapauttaa alla olevan kortin.' : 'Antaa pisteitä.' };
-  if (w != null) { if (toF(w)) return { id: w, l: wl, to: { t: 'found', p: fnd(w) }, why: 'Antaa pisteitä.' }; const q = P.filter(p => canTab(R, w, p)); if (q.length) return { id: w, l: wl, to: { t: 'tab', p: q.find(p => F.tab[p].length) ?? q[0] }, why: 'Tuo pakan kortin peliin.' }; }
+  for (const x of T) if (x.top && toF(x.c) && !held(x.c)) return { id: x.c, l: x.l, to: { t: 'found', p: fnd(x.c) }, why: F.scored[x.c] ? 'Vapauttaa alla olevan kortin.' : 'Antaa pisteitä.', sure: !F.scored[x.c] };
+  if (w != null) { if (toF(w)) return { id: w, l: wl, to: { t: 'found', p: fnd(w) }, why: 'Antaa pisteitä.', sure: true }; const q = P.filter(p => canTab(R, w, p)); if (q.length) return { id: w, l: wl, to: { t: 'tab', p: q.find(p => F.tab[p].length) ?? q[0] }, why: 'Tuo pakan kortin peliin.', sure: true }; }
   // 4. pakasta löytyy vielä käyttökelpoinen kortti
-  if (acc.some(c => toF(c) || P.some(p => canTab(R, c, p)))) return { draw: true };
+  if (acc.some(c => toF(c) || P.some(p => canTab(R, c, p)))) return { draw: true, sure: true };
   // 5. siirto, joka vapauttaa jotain
   const king = has(R, 'kruunu') || acc.some(c => rank(c) === 13) || T.some(x => x.i > 0 && rank(x.c) === 13);
   for (const x of T) { const q = P.find(q => q !== x.p && F.tab[q].length && haunts(R, last(F.tab[q])) && canTab(R, x.c, q)); if (q !== undefined) return { id: x.c, l: x.l, to: { t: 'tab', p: q }, why: 'Aavekortti antaa pisteitä.' }; }
@@ -364,6 +364,44 @@ function hint(R) {
     const x = T.find(x => opens(x) && x.p !== q && fits(R, x.c, c)); if (x) return Object.assign(h, { then: x.c, why: 'Paljastaa piilokortin.' });
   }
   return null;
+}
+/* Lyhin siirtosarja, joka antaa pisteitä. Palauttaa sen ensimmäisen siirron samassa muodossa kuin quick, null jos pisteitä ei voi enää saada
+   ja undefined, jos haku jäi kesken. Käy läpi kaikki siirrot, myös kortit takaisin peruspinosta. Pakasta nostetaan suoraan seuraavaan sopivaan korttiin asti. */
+const SEEK = 2500;
+function seek(R) {
+  const keep = ev, key = ({ F }) => { const t = F.tab.map(t => t.join()); if (F.boss !== 'seitti') t.sort(); return [t.join('/'), F.found.map(f => f.length), F.stock.length, F.waste.length, F.turns, F.boss === 'multa' ? F.draws : ''].join('|'); };
+  const copy = R => { const F = R.F; return { ...R, stats: { ...R.stats }, F: { ...F, stock: F.stock.slice(), waste: F.waste.slice(), found: F.found.map(f => f.slice()), tab: F.tab.map(t => t.slice()), up: F.up.slice(), scored: F.scored.slice(), seen: F.seen.slice(), haunted: (F.haunted || []).slice() } }; };
+  const Q = [{ S: copy(R), first: null }], known = new Set([key(R)]); let hit = null, n = 0;
+  const add = (S, first) => { const k = key(S); if (!known.has(k)) { known.add(k); Q.push({ S, first }); } };
+  const play = (S, l, first) => {
+    if (hit || !movable(S, l)) return;
+    const F = S.F, a = pile(F, l), id = a[l.idx], to = [];
+    if (l.t !== 'found' && l.idx === a.length - 1) { const p = [0, 1, 2, 3].find(p => canFound(S, id, p)); if (p !== undefined) to.push({ t: 'found', p }); }
+    for (let p = 0; p < 7; p++) if (!(l.t === 'tab' && (l.p === p || (!l.idx && !F.tab[p].length))) && canTab(S, id, p)) to.push({ t: 'tab', p });
+    for (const t of to) {
+      const C = copy(S), start = first || { id, l, to: t, back: l.t === 'found', why: 'Avaa uuden siirron.' };
+      ev = []; move(C, l, t); if (ev.some(e => e.t === 'pts')) { hit = start; return; }
+      add(C, start);
+    }
+  };
+  for (; n < Q.length && n < SEEK && !hit; n++) {
+    const { S, first } = Q[n], F = S.F; Q[n] = null;
+    F.tab.forEach((t, p) => t.forEach((_, idx) => play(S, { t: 'tab', p, idx }, first)));
+    F.found.forEach((f, p) => { if (f.length) play(S, { t: 'found', p, idx: f.length - 1 }, first); });
+    if (F.waste.length) play(S, { t: 'waste', idx: F.waste.length - 1 }, first);
+    for (const D = copy(S), start = first || { draw: true }; !hit && draw(D);) {
+      if (D.F.waste.length) play(D, { t: 'waste', idx: D.F.waste.length - 1 }, start);
+      if (F.boss === 'multa') add(copy(D), start); // Hautausmies muuttaa pöytää nostojen välissä
+    }
+  }
+  ev = keep; return hit || (n < Q.length ? undefined : null);
+}
+/* Paras löytyvä siirto. Selvästi etenevät siirrot tulevat säännöistä, muuten lyhin tie seuraaviin pisteisiin.
+   Null vasta, kun haku on todennut, ettei pisteitä voi enää saada. */
+function hint(R) {
+  const h = quick(R);
+  if (h && h.sure) return h;
+  const s = seek(R); return s === undefined ? h : s;
 }
 const useful = R => !!hint(R);
 /* ----- kerrosten väli ----- */
