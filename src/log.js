@@ -48,7 +48,8 @@ const LOG = (() => {
     did(a, R) { const s = T && T.shops[T.shops.length - 1]; if (!s) return; s.did.push(a); if (a === 'vaihto') s.offers.push(R.shop.map(offer)); keep(); },
     end(R, status) { if (!T) return; api.floorEnd(R, status); T.status = status; T.ended = stamp(); T.floor = R.floor; T.stats = R.stats; T.relics = R.relics.slice(); queue(); },
     abandon() { if (T && T.status === 'kesken') { T.status = 'hylätty'; const f = cur(); if (f && !f.result) f.result = 'hylätty'; T.ended = stamp(); queue(); } T = D = null; },
-    mark(R, text) { const f = cur(); if (!f) return; api.ev(R, 'n ' + (text || '(ei tekstiä)')); (T.marks = T.marks || []).push({ floor: R.floor, secs: f.secs, moves: R.F.moves, text }); queue(); },
+    /* at: näkymä kerrosten välissä. Silloin kerros on jo päättynyt, eikä sen siirtolokiin tai yhteenvetoon enää kosketa. */
+    mark(R, text, at) { const f = cur(); if (!f) return; if (!at) api.ev(R, 'n ' + (text || '(ei tekstiä)')); (T.marks = T.marks || []).push({ floor: R.floor, secs: f.secs, moves: R.F.moves, text, ...(at ? { at } : {}) }); queue(); },
     note(o) { if (T) { Object.assign(T, o); queue(); } },
     dump: () => ({ T, D }), load(x) { T = x && x.T || null; D = x && x.D || null; t0 = now(); }, wake() { t0 = now(); }, tick, queue, flush, keep, put, cn,
     get mine() { return !closed && !!B.own; },
