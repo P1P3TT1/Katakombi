@@ -13,7 +13,7 @@ const RELICS = {
   kaiku:   { n: 'Kaikukammio',      p: 6, d: 'Kaiun katto nousee kuudella.' },
   kruunu:  { n: 'Murtunut kruunu',  p: 9, d: 'Tyhjään sarakkeeseen saa siirtää minkä tahansa kortin.' },
   lasi:    { n: 'Tiimalasi',        p: 6, d: 'Yksi lisäkierros pakasta joka kerroksessa.' },
-  hiha:    { n: 'Ässä hihassa',     p: 7, d: 'Kaksi ässää on valmiina peruspinoissa kerroksen alkaessa.' },
+  hiha:    { n: 'Ässä hihassa',     p: 7, d: 'Kaksi ässää on valmiina peruspinoissa kerroksen alkaessa. Niistä ei saa pisteitä eikä lumouksen etua.' },
   korppi:  { n: 'Korppi',           p: 4, d: 'Näet pakan seuraavan kortin.' },
   kera:    { n: 'Lankakerä',        p: 4, d: 'Neljä lisäperuutusta joka kerroksessa.' },
   arkku:   { n: 'Pieni arkku',      p: 5, d: 'Kolme lisäkolikkoa jokaisesta kerroksesta.' },

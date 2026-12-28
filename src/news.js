@@ -1,6 +1,8 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.16', d: '2026-12-28', n: 'Ässä hihassa selitettynä', l: [
+    'Kuvaus kertoo nyt, ettei valmiina olevista ässistä saa pisteitä eikä lumouksen etua. Itse aarre ei muuttunut.'] },
   { v: '1.15', d: '2026-12-28', n: 'Ensin ovi, sitten kauppa', l: [
     'Seuraava ovi valitaan omassa näkymässään ennen kauppaa, joten voit ostaa sen mukaan, mitä edessä on.',
     'Valinta on lopullinen, joten kaupan tarjonta selviää vasta sen jälkeen.'] },
