@@ -15,7 +15,7 @@ const { chromium } = require('playwright'), G = eval(fs.readFileSync(path.join(R
     await p.goto(PAGE, { waitUntil: 'domcontentloaded' }); await p.click('#cont'); await p.waitForTimeout(150); if (await p.evaluate(() => dlg.open)) await p.click('.acts button'); await p.click('#descend'); await p.waitForTimeout(150);
     return { p, coins, R: () => p.evaluate(() => JSON.parse(localStorage.getItem('katakombi-retki-v1')).R) };
   };
-  const text = (p, s) => p.$$eval(s, a => a.map(e => e.textContent).join(' | '));
+  const text = (p, s) => p.$$eval(s, a => a.map(e => e.textContent).join(' | ')), own = p => p.getAttribute('.stall .belt', 'aria-label');
   for (const [rew, title] of [['aarre', 'Löysit aarteen'], ['rohto', 'Löysit taian'], ['kynttila', 'Löysit kynttilän'], ['kolikot', '']]) {
     const { p, coins, R } = await start(rew, { floor: 4 }), t = await text(p, '.find'), S = await R();
     ok(`${rew}: löytö`, title ? t.startsWith(title) && await p.locator('.find svg').count() === 1 : t === '', t);
@@ -27,15 +27,16 @@ const { chromium } = require('playwright'), G = eval(fs.readFileSync(path.join(R
     await p.reload(); await p.click('#cont'); ok('oven valinta säilyy latauksen yli', await p.locator('#doors').count() === 1); // sama tila kuin vanhassa kauppanäkymässä tallennetulla retkellä
     const before = JSON.stringify((await R()).shop); await p.click('#doors [data-d="1"]'); const name = await text(p, '.next strong'); ok('oven valinta on lopullinen', !await p.locator('#doors').count() && (await R()).door === 1 && JSON.stringify((await R()).shop) === before, name);
     ok('kauppa aukeaa ilman saalista', await p.locator('#toFloor').count() === 1 && !await p.locator('.loot').count() && (await R()).tally === undefined);
-    ok('paikat näkyvissä', await p.locator('#shop .belt button').count() === 8 && await p.locator('#shop .belt [data-r]').count() === 2 && /2 \/ 5/.test(await text(p, '.own')), await text(p, '.own')); await shot(p, 'kauppa');
-    await p.click('#shop .belt [data-r]'); await p.click('.acts button:nth-child(2)'); ok('myynti vapauttaa paikan', /1 \/ 5/.test(await text(p, '.own')));
+    ok('paikat näkyvissä', await p.locator('#shop .belt button').count() === 8 && await p.locator('#shop .belt [data-r]').count() === 2 && /2 \/ 5/.test(await own(p)), await own(p)); await shot(p, 'kauppa');
+    await p.click('#shop .belt [data-r]'); await p.click('.acts button:nth-child(2)'); ok('myynti vapauttaa paikan', /1 \/ 5/.test(await own(p)));
     await p.reload(); await p.click('#cont'); ok('latauksen jälkeen suoraan kauppaan', await p.locator('#toFloor').count() === 1);
     const D = (await R()).doors[1]; await p.click('#toFloor'); await p.waitForTimeout(100); { const S = await R(); ok('valittu ovi vie oikeaan kerrokseen', S.floor === 5 && S.door === undefined && (S.F.boss ? D.boss === S.F.boss : S.F.hz.join() === D.hz.join() && S.F.rew === D.rew), JSON.stringify([D, S.F.hz])); } await p.context().close();
   }
   { const { p } = await start('aarre', { relics: ['lapio', 'hiili', 'veri', 'noppa', 'lasi'], potions: ['soihtu', 'kutsu', 'viima'] }, 360, 640); ok('täydet paikat', /Aarrepaikat täynnä/.test(await text(p, '.loot div')) && !await p.locator('.find').count()); await shot(p, 'saalis-taynna');
-    await p.click('#toShop'); await p.click('#toShop'); ok('täysi vyö', !await p.locator('#shop .belt :disabled').count() && /5 \/ 5, taikoja 3 \/ 3/.test(await text(p, '.own'))); await shot(p, 'kauppa-taynna');
+    await p.click('#toShop'); await p.click('#toShop'); ok('täysi vyö', !await p.locator('#shop .belt :disabled').count() && /5 \/ 5, taikoja 3 \/ 3/.test(await own(p))); await shot(p, 'kauppa-taynna');
+    { const m = await p.evaluate(() => { const s = document.getElementById('shop'), box = e => e.getBoundingClientRect(); s.scrollTop = 420; const st = document.querySelector('.stall'), r = box(st), hit = document.elementFromPoint(180, 4), b = document.querySelector('.stall .belt button'), q = box(b); return { scroll: s.scrollTop, top: r.top, h: r.height, peitto: st.contains(hit), nappi: b.contains(document.elementFromPoint(q.x + 9, q.y + 9)) }; }); ok('yläosa pysyy näkyvissä', m.scroll > 300 && m.top <= 0.5 && m.top >= -1 && m.h < 125 && m.peitto && m.nappi, JSON.stringify(m)); await shot(p, 'kauppa-vieritetty'); }
     await p.click('#shop .belt [data-p="1"]'); ok('taian kuvaus kaupassa', /pienimmän kortin/.test(await p.textContent('#dlg'))); await p.context().close(); }
   { const { p } = await start('rohto', { floor: 3, asc: 6, feats: [], omen: 'perinto', relics: ['lapio'] }, 360, 640); ok('vartija, saavutus ja kirous', /voitettu/.test(await text(p, 'h2')) && /Saavutus: Haudan yli/.test(await text(p, '.won')) && await p.locator('.loot .kirous').count() === 1); await shot(p, 'saalis-vartija');
-    const w = await p.evaluate(() => { const s = document.getElementById('shop'); return s.scrollWidth <= s.clientWidth; }); ok('ei sivuttaisvieritystä', w); await p.click('#toShop'); await shot(p, 'ovet-taso7'); await p.click('#doors button'); ok('Perintö: kolme aarrepaikkaa', /1 \/ 3/.test(await text(p, '.own')) && await p.locator('#shop .belt button').count() === 6, await text(p, '.own')); await shot(p, 'kauppa-perinto'); await p.context().close(); }
+    const w = await p.evaluate(() => { const s = document.getElementById('shop'); return s.scrollWidth <= s.clientWidth; }); ok('ei sivuttaisvieritystä', w); await p.click('#toShop'); await shot(p, 'ovet-taso7'); await p.click('#doors button'); ok('Perintö: kolme aarrepaikkaa', /1 \/ 3/.test(await own(p)) && await p.locator('#shop .belt button').count() === 6, await own(p)); await shot(p, 'kauppa-perinto'); await p.context().close(); }
   ok('ei virheitä', !errs.length, errs.join('\n')); console.log(bad ? `${bad} virhettä` : 'Kaikki kunnossa'); await b.close(); process.exit(bad ? 1 : 0);
 })();

@@ -128,7 +128,10 @@ svg{display:block}
 #shop>div{max-width:640px;margin:auto;padding:16px 6px 28px;display:grid;gap:10px}
 #shop h2{font-size:40px}
 #shop h3{font:700 27px/1 var(--big);margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-#shop .stall{font-size:40px;margin-top:0}
+/* Kaupan yläosa pysyy näkyvissä vieritettäessä. Varjo peittää sen yläpuolelle jäävän reunan. */
+.stall{position:sticky;top:0;z-index:2;margin:-16px -6px 0;padding:12px 6px 6px;background:var(--g);box-shadow:0 -60px 0 60px var(--g),0 2px 0 var(--g3);clip-path:inset(-60px -40px -2px)}
+#shop .stall h3{font-size:34px;margin:0 0 8px}
+@media(max-height:480px){.stall{position:static}}
 .loot{display:grid;gap:0 18px}
 .loot div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--g3)}
 .loot .sum{border:0;font-size:22px;padding-top:8px;grid-column:1/-1}.loot b{display:flex;gap:5px;align-items:center;white-space:nowrap}.loot svg{width:18px;height:18px}

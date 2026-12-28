@@ -601,8 +601,7 @@ function shop() {
     return `<div class="offer">${ic(o.t === 'ench' ? 'ench' : o.t === 'candle' ? 'candle' : o.k)}<div><strong>${D.n}</strong><p>${D.d}${w && w !== 'Myyty' ? ` <b>${w}.</b>` : ''}</p></div>${o.t === 'ench' ? '' : btn}
     ${o.t === 'ench' ? `<div class="picks">${o.c.map((c, j) => `<button data-b="${i}" data-j="${j}" ${w ? 'disabled' : ''}>${mini(c)}<span>${G.ENCH[c.e].n}</span><small>${o.got === j ? 'Ostettu' : G.ENCH[c.e].d}</small></button>`).join('')}</div>` : ''}</div>`; };
   const pr = `<span class="purse"><span><svg><use href="#coin"/></svg>${R.coins}</span><span><svg><use href="#cand"/></svg>${R.candles}/${G.maxCandles(R)}</span></span>`;
-  $('shopIn').innerHTML = `<h3 class="stall"><span>Luukauppias</span>${pr}</h3>
-  <p class="own">Aarteita ${R.relics.length} / ${G.slots(R)}, taikoja ${R.potions.length} / ${G.POTS}</p><div class="belt">${beltHtml()}</div>
+  $('shopIn').innerHTML = `<div class="stall"><h3><span>Luukauppias</span>${pr}</h3><div class="belt" role="group" aria-label="Aarteita ${R.relics.length} / ${G.slots(R)}, taikoja ${R.potions.length} / ${G.POTS}">${beltHtml()}</div></div>
   <div class="offer won next">${D.pic}<div><strong>${D.n}</strong><p>${D.d}</p><em>${D.rew}</em></div></div>
   ${R.shop.map(off).join('')}
   <button id="rr" ${R.coins < R.reroll ? 'disabled' : ''}>Vaihda valikoima, ${R.reroll} kolikkoa</button>
