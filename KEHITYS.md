@@ -72,5 +72,6 @@ Testit ovat kansiossa `tools/testit/`. Ne tarvitsevat Node.js:n ja kirjaston `pl
 - `valilehdet.js`: keskeneräisen retken säilyminen alkuruudussa ja kahdessa välilehdessä.
 - `opastus.js`: aloitusopastus ja kiellettyjen siirtojen selitykset. `KUVAT=/polku` tallentaa kuvakaappaukset.
 - `saalis.js`: kerrosten väli, eli saalis, oven valinta ja kauppa. `KUVAT=/polku` tallentaa kuvakaappaukset.
+- `umpikuja.js`: umpikujan ilmoitus, kun perumisesta on tai ei ole apua, ja ilmoituksen paluu Katso pöytää -valinnan jälkeen.
 - `paivitys.js`: keskeneräinen retki versiopäivityksen yli. Vertaa vanhaa git-viitettä uuteen, esimerkiksi `node tools/testit/paivitys.js origin/main`.
 - `enteet.js`: botin voitto-osuus, esimerkiksi `node tools/testit/enteet.js 400 2 kuume`.

@@ -63,7 +63,7 @@ const ENCH = {
   hehku:  { n: 'Hehkukortti',  d: 'Kolminkertaiset pisteet peruspinossa' },
   aave:   { n: 'Aavekortti',   d: 'Pöydällä värillä ei ole väliä, ei kortin alla eikä päällä. Antaa kerran kerroksessa 15 pistettä, kun sen päälle siirretään kortti' },
   riimu:  { n: 'Riimukortti',  d: 'Nostaa kaikua kolmella' },
-  kirous: { n: 'Kirottu kortti', d: 'Ei pisteitä, ja kaiku nollautuu' }
+  kirous: { n: 'Kirottu kortti', d: 'Ei pisteitä, ja siihen asti kerätty kaiku putoaa takaisin ykköseen' }
 };
 const HAZ = {
   rauha:  { n: 'Hiljainen käytävä', d: 'Ei vaaraa.' },
