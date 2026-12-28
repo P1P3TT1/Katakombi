@@ -1,6 +1,10 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.22', d: '2026-12-28', n: 'Selvempi loppu', l: [
+    'Korjattu: umpikujassa peli saattoi jäädä hiljaa odottamaan, kun olit valinnut Katso pöytää ja nostanut pakan loppuun.',
+    'Umpikujassa peli tarjoaa perumista vain, kun siitä voi olla apua. Muuten se kertoo suoraan, että retki päättyy.',
+    'Kirotun kortin kuvaus kertoo nyt, että myös jo kerätty kaiku putoaa ykköseen. Itse kortti ei muuttunut.'] },
   { v: '1.21', d: '2026-12-28', n: 'Koko pakka riittää', l: [
     'Peli kertoo nyt, jos kerros selvisi koko pakan pelaamisella, vaikka pistetavoite jäi vajaaksi. Sääntö ei muuttunut.'] },
   { v: '1.20', d: '2026-12-28', n: 'Aarre vai taika', l: [

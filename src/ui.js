@@ -282,6 +282,14 @@ function render(m) {
 /* Aarre- ja taikapaikat, myös tyhjät: samat pelipöydällä ja kaupassa */
 const beltHtml = () => Array.from({ length: Math.max(G.slots(R), R.relics.length) }, (_, i) => { const r = R.relics[i]; return r ? `<button data-r="${r}" aria-label="${G.RELICS[r].n}">${ic(r)}</button>` : '<button disabled aria-label="Tyhjä aarrepaikka"><i></i></button>'; }).join('') +
     Array.from({ length: G.POTS }, (_, i) => { const p = R.potions[i]; return p ? `<button class="pot" data-p="${i}" aria-label="Taika: ${G.POTIONS[p].n}">${ic(p)}</button>` : '<button class="pot" disabled aria-label="Tyhjä taikapaikka"><i></i></button>'; }).join('');
+/* Onko perumisesta apua: pääseekö jäljellä olevilla peruutuksilla tilanteeseen, josta löytyy vielä jotain muuta kuin turhia nostoja?
+   Tulos muistetaan, koska umpikujan haku on hidas ja mittaristo piirretään usein. */
+let undoMemo = {};
+function undoHelps() {
+  const n = Math.min(R.F.undos, undoS.length), top = undoS[undoS.length - 1]; if (!n) return false;
+  if (undoMemo.top !== top || undoMemo.n !== n) undoMemo = { top, n, ok: undoS.slice(-n).reverse().some(s => { const S = JSON.parse(s); return G.met(S) || G.useful(S) || G.helping(S).length > 0; }) };
+  return undoMemo.ok;
+}
 function hud() {
   const F = R.F, met = G.met(R), B = G.BOSS[F.boss];
   $('fl').innerHTML = `Kerros ${R.floor} / ${G.FLOORS}${R.omen ? ` <small>${G.OMENS[R.omen].n}</small>` : ''}`; $('coins').textContent = R.coins; $('cands').textContent = `${R.candles}/${G.maxCandles(R)}`;
@@ -299,7 +307,7 @@ function hud() {
   $('hint').hidden = G.canFinish(R); $('hint').disabled = busy;
   $('undo').textContent = `Peru (${F.undos})`; $('undo').disabled = busy || !F.undos || !undoS.length;
   $('burn').disabled = busy || !R.candles; $('finish').hidden = !G.canFinish(R); $('descend').hidden = !met; 
-  const lost = !busy && !met && !R.candles && !(F.undos && undoS.length) && !G.useful(R) && !G.helping(R).length;
+  const lost = !busy && !met && !R.candles && !G.useful(R) && !G.helping(R).length && !undoHelps();
   $('burn').hidden = met || lost; $('quit').hidden = !lost;
   $('belt').innerHTML = beltHtml();
 }
@@ -458,7 +466,9 @@ function go(l, to) { snap(); quiet = false; const m = G.move(R, l, to); LOG.ev(R
 function drawC() {
   const F = R.F;
   if (!F.stock.length && (!F.waste.length || !F.turns)) { if (F.waste.length) toast('Pakan kierrokset on käytetty'); return; }
-  snap(); const m = G.draw(R); LOG.ev(R, m.length ? 'd' : 'r'); after(m);
+  snap(); const m = G.draw(R); LOG.ev(R, m.length ? 'd' : 'r');
+  if (!m.length || (!F.stock.length && !F.turns)) quiet = false; // "Katso pöytää" hiljentää umpikujailmoituksen vain siihen asti, kun pakka on käyty läpi
+  after(m);
 }
 function nope(id) { LOG.ev(R, 'x ' + LOG.cn(id)); ++bad === 3 && G.hint(R) ? toast('Etsitkö siirtoa? Vihje näyttää seuraavan.', 2400) : toast(whyStay(id), 3600); const e = els[id]; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 320); }
 function tap(id) {
@@ -492,12 +502,12 @@ function stuck() {
     if (busy || drag || dlg.open || $('game').hidden) return;
     LOG.ev(R, 's'); const look = ['Katso pöytää', () => quiet = true];
     if (G.met(R)) return ask('<h2>Siirrot loppuivat</h2><p>Tavoite on täynnä, joten tie alas on auki.</p>', [['Laskeudu', descend, 1], look]);
-    const A = [], help = G.helping(R), und = R.F.undos && undoS.length, over = !R.candles && !help.length && !und, seen = new Set();
+    const A = [], help = G.helping(R), und = undoHelps(), over = !R.candles && !help.length && !und, seen = new Set();
     help.forEach(i => { const k = R.potions[i]; if (!seen.has(k)) { seen.add(k); A.push([`Käytä taika: ${G.POTIONS[k].n}`, () => quaff(i), 1]); } });
     if (R.candles) A.push([`Polta kynttilä (${R.candles})`, burn, 1]);
     if (und) A.push([`Peru siirto (${R.F.undos})`, () => $('undo').onclick()]);
     if (over) A.push(['Päätä retki', () => end(false), 1]); A.push(look);
-    ask(`<div class="pic"><svg viewBox="0 0 48 48"><use href="#skull"/></svg></div><h2>${over ? 'Retki päättyy tähän' : 'Umpikuja'}</h2><p>${over ? 'Hyödyllisiä siirtoja, kynttilöitä tai peruutuksia ei ole jäljellä.' : 'Hyödyllisiä siirtoja ei näytä olevan.'} Tavoitteesta puuttuu ${nf(R.F.quota - R.F.score)} pistettä.${R.potions.length && !help.length ? ' Taioistasi ei ole tässä apua.' : ''}</p>`, A);
+    ask(`<div class="pic"><svg viewBox="0 0 48 48"><use href="#skull"/></svg></div><h2>${over ? 'Retki päättyy tähän' : 'Umpikuja'}</h2><p>${over ? R.F.undos && undoS.length ? 'Hyödyllisiä siirtoja tai kynttilöitä ei ole jäljellä, eikä perumisesta ole enää apua.' : 'Hyödyllisiä siirtoja, kynttilöitä tai peruutuksia ei ole jäljellä.' : 'Hyödyllisiä siirtoja ei näytä olevan.'} Tavoitteesta puuttuu ${nf(R.F.quota - R.F.score)} pistettä.${R.potions.length && !help.length ? ' Taioistasi ei ole tässä apua.' : ''}</p>`, A);
   }, 650);
 }
 
