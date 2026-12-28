@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Katakombi</title>
-<meta name="claude:search" content="Katakombi is a roguelike solitaire card game in Finnish. The player descends nine catacomb floors, each a Klondike deal with a point target, building an echo multiplier, picking omens, collecting relics, spells and enchanted cards, choosing doors and beating illustrated guardians, with paid hints. Eight difficulty levels, a daily run, achievements and a run diary add replay value. Deep red vaulted tunnels, bone-white cards and verdigris card backs. Similar in spirit to Balatro, but built on classic Klondike.">
+<meta name="claude:search" content="Katakombi is a roguelike solitaire card game in Finnish. The player descends nine catacomb floors, each a Klondike deal with a point target, building an echo multiplier, picking omens, collecting relics, spells and enchanted cards, choosing doors and beating illustrated guardians, with paid hints. Eight difficulty levels, a daily run, achievements and a run diary add replay value. A short playable tutorial covers the solitaire basics. Deep red vaulted tunnels, bone-white cards and verdigris card backs. Similar in spirit to Balatro, but built on classic Klondike.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Grenze:wght@400;600;700&display=swap" rel="stylesheet">
@@ -155,7 +155,13 @@ svg{display:block}
 #dlg h2{font-size:38px;margin-bottom:8px}
 #dlg p{margin-bottom:10px}
 #dlg ul{margin:0 0 12px;padding-left:20px}#dlg li{margin-bottom:6px}
-#mark{width:100%;margin-bottom:10px}#copy{width:100%}
+#mark,#teach{width:100%;margin-bottom:10px}#teach{margin-bottom:14px}
+#dlg .lh{font-size:32px}#dlg .ver:has(+.lh){margin:0 0 4px}
+#stage{position:relative;isolation:isolate;margin:14px 0 12px;touch-action:none}#stage .card:focus-visible{outline:3px solid var(--ver);outline-offset:2px;border-radius:calc(var(--cw)*.1)}
+#dlg #say{min-height:4.1em;margin:0;font-weight:700}
+#stage .slot{background:var(--g);opacity:1}
+#dlg:has(#stage){max-height:97%;padding-top:16px}#dlg:has(#stage) .acts{grid-template-columns:3fr 2fr;position:sticky;bottom:-18px;z-index:1;margin:8px -20px -18px;padding:10px 20px 18px;background:var(--g2)}
+.how{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}.how svg{width:48px;height:48px}#dlg .how p{margin:0}#copy{width:100%}
 #dlg .big{width:min(100%,290px);height:auto;max-height:40vh;margin:0 auto 6px;overflow:visible}
 #dlg .pic{width:110px;height:110px;margin:0 auto 8px}
 #dlg h3{font:700 25px/1 var(--big);margin:16px 0 8px}
@@ -173,6 +179,7 @@ textarea{width:100%;margin-top:8px;font:17px/1.3 var(--body);color:var(--ink);ba
 #dlg .acts{display:grid;gap:8px;margin-top:14px}
 #dlg dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0 0 8px}#dlg dd{margin:0;font-weight:700}
 @media(min-width:560px){.loot{grid-template-columns:1fr 1fr}}
+@media(max-height:480px) and (min-width:560px){#dlg[open]:has(#stage){display:grid;grid-template-columns:1fr 1fr;column-gap:24px;width:min(calc(100% - 28px),760px);align-content:start}#dlg #stage{grid-column:2;grid-row:1/6;margin:0;align-self:center}#dlg:has(#stage)>:not(#stage){grid-column:1}#dlg:has(#stage) .acts{margin:8px 0 0;padding:0;position:static}}
 @media(max-height:620px){#warn:not(.boss){display:none}#start{padding-top:12vh}}
 @media(prefers-reduced-motion:reduce){.flame *{animation:none!important}.skull.clack,.skull.clack .jaw{animation:none!important}.skull.clack .stare{animation-duration:1.2s!important}*{transition:none!important;animation-duration:.01s!important}.pop{animation:pop .95s steps(1) forwards!important}}
 </style>
@@ -794,6 +801,9 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.10', d: '2026-12-28', n: 'Opastus uusille kulkijoille', l: [
+    'Ennen ensimmäistä retkeä voi kerrata pasianssin säännöt neljällä pienellä harjoituksella. Ne löytyvät myöhemmin ?-napista.',
+    'Kun siirto ei käy, peli kertoo syyn ja sopivat kortit.'] },
   { v: '1.9', d: '2026-12-28', n: 'Umpikuja on oikea umpikuja', l: [
     'Korjattu: peli saattoi ilmoittaa umpikujasta tai päättää retken, vaikka pöydällä oli vielä usean siirron päässä oleva keino.',
     'Vihje löytää nyt myös pidemmät siirtosarjat.',
@@ -936,7 +946,9 @@ function ask(html, acts, lock) {
 dlg.addEventListener('cancel', e => { if (dlg.lock) e.preventDefault(); });
 dlg.addEventListener('click', e => { if (e.target === dlg && !dlg.lock) { const b = dlg.getBoundingClientRect(); if (e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right) dlg.close(); } });
 function toast(t, ms) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toT); toT = setTimeout(() => $('toast').hidden = true, ms || 1700); }
-const RULES = `<h2>Säännöt</h2><ul>
+const RULES = `<h2>Säännöt</h2><button id="teach">Harjoittele korttien siirtämistä</button><ul>
+<li><b>Pöytä.</b> Kortin päälle käy yhtä pienempi kortti, joka on eri väriä: punaisen kuninkaan päälle musta kuningatar. Valmiin jonon voi siirtää kerralla. Tyhjään sarakkeeseen käy vain kuningas.</li>
+<li><b>Peruspinot.</b> Ylhäällä kerätään kutakin maata omaan pinoonsa järjestyksessä ässästä kuninkaaseen.</li>
 <li><b>Tavoite.</b> Jokainen kerros on pasianssi. Kun pistetavoite täyttyy, voit laskeutua seuraavaan kerrokseen. Myös koko pakan pelaaminen peruspinoihin selvittää kerroksen.</li>
 <li><b>Pisteet.</b> Kortti peruspinoon antaa 10 pistettä ja piilokortin paljastus 5. Pisteet kerrotaan kaiulla.</li>
 <li><b>Kaiku.</b> Jokainen pisteitä antava siirto nostaa kaikua yhdellä. Kortin nostaminen pakasta nollaa sen, joten säästä hyvät siirrot putkeen. Kun kaikki kortit ovat näkyvissä ja pakka on tyhjä, loput kortit pelataan ilman kaikua. Silloin vain riimukortit nostavat sitä.</li>
@@ -977,8 +989,14 @@ $('news').onclick = () => {
 $('rules').onclick = () => ask(RULES, [['Sulje', null, 1]]);
 const omenHtml = k => `<em>${G.OMENS[k].d}</em> <i>${G.OMENS[k].m}</i>`;
 function begin(o) {
-  LOG.abandon(); R = G.newRun(Object.assign({ hero, asc, unl: M.feats.slice() }, o)); const first = !M.runs; M.runs++; meta(); LOG.start(R, o.offered); enter(true);
-  if (first) ask(RULES, [['Aloita', null, 1]]);
+  LOG.abandon(); R = G.newRun(Object.assign({ hero, asc, unl: M.feats.slice() }, o)); M.runs++; meta(); LOG.start(R, o.offered); enter(true);
+}
+/* Ennen ensimmäistä retkeä kysytään kerran, kerrataanko säännöt. Myös ensimmäiseen kerrokseen jäänyt pelaaja saa kysymyksen. */
+function greet(next) {
+  if (M.learnt || M.best > 1) return next();
+  const seen = f => () => { M.learnt = true; store(META, M); f(); };
+  ask('<h2>Onko pasianssi tuttu?</h2><p>Katakombin pohjana on Klondike, se tavallisin pasianssi. Jos säännöt ovat päässeet unohtumaan, kertaa ne neljällä pienellä harjoituksella. Aikaa menee noin minuutti.</p>',
+    [['Kertaa säännöt', seen(() => learn(0, next)), 1], ['Osaan jo', seen(() => M.runs ? next() : learn(LESSONS.length, next))]]);
 }
 function fresh() {
   const seed = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -1004,7 +1022,7 @@ function omen(seed) {
   const o = G.omens(seed); choose('<h2>Valitse enne</h2><p>Enne on voimassa koko retken, ja sen valinnasta saa kolme kolikkoa. Voit myös lähteä ilman.</p>', [...o.map(k => ({ t: G.OMENS[k].n, d: omenHtml(k) })), { t: 'Ei ennettä', d: 'Retki perussäännöillä, ilman etua tai haittaa.' }], [['Takaisin', () => setup(() => omen(seed))]], i => begin({ seed, omen: o[i] || null, offered: o }));
 }
 const guardRun = f => saved() ? ask('<h2>Uusi retki?</h2><p>Keskeneräinen retki päättyy.</p>', [['Aloita uusi', f, 1], ['Takaisin']]) : f();
-$('new').onclick = () => guardRun(fresh);
+$('new').onclick = () => guardRun(() => greet(fresh));
 /* Päivän retken asetukset ja jaettava tulos. res = päivän paras päättynyt yritys: voitto, kerros, pisteet, kaiku */
 const dayRun = d => { const h = G.hash('paiva' + d); return { hk: Object.keys(G.HEROES)[h % 3], om: G.omens('paiva' + d)[0], a: (h >>> 4) % 4 }; };
 const better = (a, b) => !a || !b ? a || b : ((a.won ? 1 : 0) - (b.won ? 1 : 0) || a.floor - b.floor || a.pts - b.pts) >= 0 ? a : b;
@@ -1034,7 +1052,7 @@ function wireCopy(text) {
 $('daily').onclick = () => {
   const d = day(), { hk, om, a } = dayRun(d), res = (M.daily[d] || {}).res;
   ask(`<h2>Päivän retki</h2><p>Sama jako koko päivän, joten voit yrittää samaa retkeä uudelleen. Kaikki aarteet ovat mukana.</p><dl><dt>Kulkija</dt><dd class="mugged">${face(hk)}${G.HEROES[hk].n}</dd><dt>Taso</dt><dd>${a + 1}. ${G.TIERS[a].n}</dd><dt>Enne</dt><dd>${G.OMENS[om].n}</dd></dl><p class="om">${omenHtml(om)}</p>${res ? `<h3>Paras tuloksesi tänään</h3><p>${res.won ? 'Voitto' : `Kerros ${res.floor}`}, ${nf(res.pts)} pistettä</p>${copyBtn}` : ''}`,
-    [['Lähde matkaan', () => guardRun(() => begin({ seed: 'paiva' + d, hero: hk, asc: a, omen: om, daily: d, unl: G.LOCKED.slice() })), 1], ['Takaisin']]);
+    [['Lähde matkaan', () => guardRun(() => greet(() => begin({ seed: 'paiva' + d, hero: hk, asc: a, omen: om, daily: d, unl: G.LOCKED.slice() }))), 1], ['Takaisin']]);
   if (res) wireCopy(shareText(d, res));
 };
 $('cont').onclick = () => { const s = saved(); if (!s) return title(); const old = s.R.v === 1; R = G.migrate(s.R); undoS = old ? [] : s.undoS || []; LOG.load(s.log);
@@ -1062,9 +1080,10 @@ const board = $('board'), table = $('table'), els = [], pos = {}, zB = {};
 const mk = c => { const d = document.createElement('div'); d.className = c; board.append(d); return d; };
 const sStock = mk('slot'), sF = [0, 1, 2, 3].map(() => mk('slot')), sT = [0, 1, 2, 3, 4, 5, 6].map(() => mk('slot'));
 sF.forEach(e => e.textContent = 'A');
+const cardIn = id => { const r = LAB[rank(id)], s = SUIT[suit(id)]; return `<div class="in"><div class="face"><b>${r}</b><s>${s}</s><u>${rank(id) > 10 ? r : s}</u></div><div class="back"><svg><use href="#arch"/></svg></div></div>`; };
 for (let id = 0; id < 52; id++) {
-  const r = rank(id), c = els[id] = mk('card'); c.dataset.id = id; c.setAttribute('role', 'img');
-  c.innerHTML = `<div class="in"><div class="face"><b>${LAB[r]}</b><s>${SUIT[suit(id)]}</s><u>${r > 10 ? LAB[r] : SUIT[suit(id)]}</u></div><div class="back"><svg><use href="#arch"/></svg></div></div>`;
+  const c = els[id] = mk('card'); c.dataset.id = id; c.setAttribute('role', 'img');
+  c.innerHTML = cardIn(id);
 }
 const webs = [0, 6].map(() => { const w = mk('web'); w.innerHTML = '<svg viewBox="0 0 48 67" preserveAspectRatio="none"><path d="M0 0l48 67M48 0L0 67M24 0v67M0 33h48M24 10l13 7 6 16-6 17-13 7-13-7-6-17 6-16zM24 22l6 3 3 8-3 9-6 3-6-3-3-9 3-8z"/></svg>'; return w; });
 const turns = mk('pop'); turns.style.cssText = 'animation:none;z-index:900;font-size:19px;padding:1px 7px 3px'; 
@@ -1150,6 +1169,100 @@ function hintText(h) {
   if (h.back) return `Ota ${lab(h.id)} takaisin peruspinosta ${on}${h.then != null ? ` ja siirrä ${lab(h.then)} sen päälle` : ''}`;
   return `Siirrä ${lab(h.id)} ${h.to.t === 'found' ? 'peruspinoon' : on}`;
 }
+/* Miksi siirto ei käy. Teksti kertoo säännön ja kortit, jotka kävisivät. */
+const ofRank = (r, c, any) => any ? `mikä tahansa ${LAB[r]}` : [0, 1, 2, 3].filter(s => G.red(s * 13) !== G.red(c)).map(s => lab(s * 13 + r - 1)).join(' tai ');
+const ghost = id => R.ench[id] === 'aave';
+function whyStay(id) {
+  const F = R.F, l = G.locate(F, id), r = rank(id), a = G.pile(F, l), one = l.idx === a.length - 1;
+  if (l.t === 'waste' && !one) return 'Nostetuista korteista voi pelata vain päällimmäisen.';
+  if (l.t === 'found') return 'Kortti on jo peruspinossa. Takaisin pöydälle sen voi siirtää vain, jos sille on siellä paikka.';
+  if (!F.up[id]) return 'Piilokortti kääntyy, kun sen päältä on siirretty kortit pois.';
+  if (!G.movable(R, l)) return `Kortin ${lab(id)} päällä on kortteja, jotka eivät jatka samaa jonoa. Siirrä ne ensin.`;
+  if ([0, 6].some(p => G.webbed(R, p) && !(l.t === 'tab' && l.p === p) && (F.tab[p].length ? G.fits(R, id, last(F.tab[p])) : r === 13))) return 'Ainoa sopiva sarake on seitissä.';
+  const up = one && r > 1 ? `peruspinoon kortin ${lab(id - 1)} jälkeen` : '';
+  if (r === 13 && l.t === 'tab' && !l.idx) return `${lab(id)} on jo sarakkeen pohjalla.${up ? ` Se käy ${up}.` : ''}`;
+  const on = r === 13 ? 'tyhjään sarakkeeseen' : ghost(id) ? `minkä tahansa kortin ${LAB[r + 1]} päälle` : `kortin ${ofRank(r + 1, id)} päälle`;
+  return `Kortille ${lab(id)} ei ole nyt paikkaa. Se käy ${on}${up ? ` tai ${up}` : ''}.`;
+}
+function whyNot(ids, to) {
+  const t = last(R.F[to.t][to.p]);
+  if (to.t === 'found') {
+    if (t == null) return 'Tyhjään peruspinoon käy vain ässä.';
+    if (rank(t) === 13) return 'Tämä peruspino on jo valmis.';
+    if (ids.length > 1) return 'Peruspinoon siirretään yksi kortti kerrallaan.';
+    return `Peruspinoon kerätään samaa maata ässästä ylöspäin. Tähän käy seuraavaksi ${lab(t + 1)}.`;
+  }
+  if (t == null) return 'Tyhjään sarakkeeseen käy vain kuningas.';
+  if (rank(t) === 1) return `Ässän päälle ei pöydällä käy mikään. ${lab(t)} kuuluu peruspinoon.`;
+  const any = ghost(t) || ghost(ids[0]);
+  return `Kortin ${lab(t)} päälle käy ${ofRank(rank(t) - 1, t, any)}: yhtä pienempi${any ? '' : ' ja eri väriä'}.`;
+}
+/* ----- opastus: pieniä harjoituksia omalla pöydällään, erillään retkestä -----
+   Kortin paikka on [sarake, korkeus kortteina]. go = siirrot järjestyksessä, no = selitys väärälle kortille. */
+const cid = (s, r) => 'SHDC'.indexOf(s) * 13 + r - 1, KH = cid('H', 13), QH = cid('H', 12), QS = cid('S', 12), JC = cid('C', 11), AH = cid('H', 1), H2 = cid('H', 2), S2 = cid('S', 2), S8 = cid('S', 8), D7 = cid('D', 7), C4 = cid('C', 4), C9 = cid('C', 9), H8 = cid('H', 8), JD = cid('D', 11);
+const LESSONS = [
+  { h: 'Pöydällä väri vuorottelee', t: 'Kortin päälle käy yhtä pienempi kortti, joka on eri väriä. Suurin on kuningas K, sitten Q, J, 10 ja niin edelleen.', rows: 1.35,
+    ask: `Mikä kortti käy kortin ${lab(KH)} päälle? Napauta tai raahaa.`, cards: [[KH, 0, 0], [QH, 1, 0], [JC, 2, 0], [QS, 3, 0]],
+    no: { [KH]: 'Tämän päälle etsitään korttia. Valitse jokin muista.', [QH]: `${lab(QH)} on punainen, kuten ${lab(KH)}. Tarvitaan musta kortti.`, [JC]: `${lab(JC)} on musta, mutta liian pieni. Välistä puuttuu Q.` },
+    go: [{ id: QS, to: [0, .31], ok: `Juuri noin. Seuraavaksi kävisi punainen J. Valmiin jonon voi siirtää kerralla.` }] },
+  { h: 'Peruspinot alkavat ässästä', t: 'Ylhäällä jokainen maa kerätään omaan pinoonsa: ensin ässä A, sitten 2, 3 ja lopulta K.', rows: 2.2,
+    ask: `Mikä kortti käy kortin ${lab(AH)} päälle?`, slots: [[2, 0, 'A'], [3, 0, 'A']], cards: [[AH, 3, 0], [KH, 0, 1.15], [S2, 1, 1.15], [H2, 2, 1.15]],
+    no: { [AH]: 'Ässä on jo paikallaan. Valitse kortti alariviltä.', [KH]: `${lab(KH)} on oikeaa maata, mutta kuningas tulee pinoon viimeisenä.`, [S2]: `${lab(S2)} on eri maata. Se odottaa omaa ässäänsä.` },
+    go: [{ id: H2, to: [3, 0], ok: 'Hienoa. Peruspinoon siirretty kortti antaa pisteitä.' }] },
+  { h: 'Paljasta piilokortit', t: 'Kun siirrät piilokortin päältä kortin pois, piilokortti kääntyy ja saat pisteitä.', rows: 1.6,
+    ask: 'Mikä siirto paljastaa piilokortin?', cards: [[S8, 0, 0], [JD, 1.5, 0, 1], [D7, 1.5, .16], [QH, 3, 0, 1], [C4, 3, .16]],
+    no: { [S8]: `Kortille ${lab(S8)} ei ole paikkaa, mutta sen päälle voi siirtää kortin.`, [C4]: `${lab(C4)} tarvitsisi alleen punaisen vitosen.`, [JD]: 'Piilokortti kääntyy, kun siirrät sen päällä olevan kortin.', [QH]: 'Piilokortti kääntyy, kun siirrät sen päällä olevan kortin.' },
+    go: [{ id: D7, to: [0, .31], flip: JD, ok: 'Piilokortti kääntyi. Kun koko sarake tyhjenee, siihen voi siirtää kuninkaan.' }] },
+  { h: 'Nosta pakasta', t: 'Jos pöydällä ei ole hyvää siirtoa, nosta uusi kortti vasemman yläkulman pakasta.', rows: 2.5,
+    ask: 'Napauta pakkaa.', slots: [[0, 0, '']], cards: [[H8, 0, 0, 1], [C9, 1, 1.15], [QS, 2.5, 1.15]],
+    no: { [C9]: 'Pöydällä ei ole nyt siirtoa. Napauta pakkaa vasemmalla ylhäällä.', [QS]: 'Pöydällä ei ole nyt siirtoa. Napauta pakkaa vasemmalla ylhäällä.' },
+    go: [{ id: H8, to: [1.15, 0], flip: H8, ok: `Sait kortin ${lab(H8)}. Siirrä se nyt sopivan kortin päälle.`, no: { [C9]: `Siirrä ${lab(H8)} tämän päälle.`, [QS]: `Siirrettävä kortti on ${lab(H8)}.` } }, { id: H8, to: [1, 1.46], ok: 'Hyvin meni. Pakan voi käydä läpi vain muutaman kerran, joten katso aina ensin pöytä.' }] }
+];
+const teachEnd = next => ask(`<h2>Näin Katakombi toimii</h2><div class="how">
+  <svg viewBox="0 0 48 68" aria-hidden="true"><use href="#arch"/></svg><p><b>Laskeudu.</b> Kun kerroksen pistetavoite täyttyy, paina Laskeudu. Koko pasianssia ei tarvitse ratkaista.</p>
+  ${ic('kaiku')}<p><b>Kasvata kaikua.</b> Peräkkäiset pisteitä antavat siirrot kasvattavat kaikua, joka kertoo pisteesi. Nosto pakasta nollaa sen.</p>
+  ${ic('candle')}<p><b>Jos jäät jumiin,</b> Vihje näyttää siirron. Umpikujassa kynttilä sekoittaa pakan ja piilokortit.</p></div><p>Kaikki säännöt löydät ?-napista.</p>`, [[!next ? 'Sulje' : M.runs ? 'Jatka' : 'Aloita', next, 1]], !!next);
+let relay = null; // harjoituksen asettelu uudelleen, kun ikkunan koko muuttuu
+addEventListener('resize', () => { if (relay && dlg.open) relay(); });
+function learn(i, next) {
+  const X = LESSONS[i]; relay = null; if (!X) return teachEnd(next);
+  ask(`<p class="ver"><span>Harjoitus ${i + 1} / ${LESSONS.length}</span></p><h2 class="lh">${X.h}</h2><p>${X.t}</p><div id="stage"></div><p id="say" role="status">${X.ask}</p>`,
+    [['Seuraava', () => learn(i + 1, next), 1], ['Ohita', () => { relay = null; if (next) teachEnd(next); }]], true);
+  const st = $('stage'), say = $('say'), on = dlg.querySelector('.acts .go'), C = {}, add = c => { const d = document.createElement('div'); d.className = c; st.append(d); return d; };
+  let k = 0, miss = 0, w = 0, h = 0, gx = 0, d = null, top = 20, no = X.no; on.disabled = true;
+  const slots = (X.slots || []).map(([x, y, t]) => { const e = add('slot'); e.textContent = t; return { e, x, y }; });
+  X.cards.forEach(([id, x, y, down], n) => {
+    const e = add('card' + (G.red(id) ? ' red' : '') + (rank(id) > 10 ? ' court' : '') + (down ? ' down' : ''));
+    e.innerHTML = cardIn(id); e.dataset.id = id; e.tabIndex = 0; e.setAttribute('role', 'button'); e.style.zIndex = n + 1; C[id] = { e, x, y };
+  });
+  const name = id => C[id].e.setAttribute('aria-label', C[id].e.classList.contains('down') ? 'Piilokortti' : `${SN[suit(id)]} ${RN[rank(id)]}`);
+  const at = ([x, y]) => ({ x: x * gx, y: y * h });
+  const set = o => { const p = at([o.x, o.y]); put(o.e, p.x, p.y); };
+  relay = () => { const W = st.clientWidth; w = Math.min(66, Math.floor((W - 30) / 4)); h = Math.round(w * 1.4); gx = (W - w) / 3; st.style.cssText = `height:${Math.ceil(h * X.rows)}px;--cw:${w}px;--ch:${h}px`; [...slots, ...Object.values(C)].forEach(set); };
+  const pick = id => {
+    const g = X.go[k]; if (!g) return;
+    if (id !== g.id) { const e = C[id].e; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); say.textContent = no[id]; if (++miss > 1) C[g.id].e.classList.add('hint'); return; }
+    const c = C[id]; [c.x, c.y] = g.to; c.e.classList.remove('hint'); c.e.style.zIndex = ++top; if (g.flip != null) { C[g.flip].e.classList.remove('down'); name(g.flip); }
+    set(c); say.textContent = g.ok; no = g.no || no; miss = 0;
+    if (++k === X.go.length) { on.disabled = false; Object.values(C).forEach(c => c.e.tabIndex = -1); on.focus({ preventScroll: true }); }
+  };
+  X.cards.forEach(([id]) => name(id)); st.classList.add('noanim'); relay(); void st.offsetWidth; st.classList.remove('noanim');
+  st.onkeydown = e => { const c = e.target.closest('.card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+c.dataset.id); } };
+  st.onpointerdown = e => { const c = e.target.closest('.card'); if (d || !c || e.button > 0 || k >= X.go.length) return; d = { id: +c.dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId }; try { st.setPointerCapture(e.pointerId); } catch (_) {} };
+  st.onpointermove = e => {
+    if (!d || e.pointerId !== d.pid) return; const c = C[d.id], p = at([c.x, c.y]); d.dx = e.clientX - d.x; d.dy = e.clientY - d.y;
+    if (!d.on && (Math.hypot(d.dx, d.dy) < 8 || c.e.classList.contains('down'))) return;
+    d.on = true; c.e.classList.add('drag'); c.e.style.zIndex = 50; put(c.e, p.x + d.dx, p.y + d.dy);
+  };
+  st.onpointerup = e => {
+    if (!d || e.pointerId !== d.pid) return; const { id, on: moved, dx, dy } = d, c = C[id], g = X.go[k]; d = null;
+    if (!moved) return pick(id);
+    c.e.classList.remove('drag'); c.e.style.zIndex = ++top; const a = at([c.x, c.y]), b = at(g.to); set(c);
+    if (id !== g.id || Math.abs(a.x + dx - b.x) < w && Math.abs(a.y + dy - b.y) < h) pick(id);
+  };
+  st.onpointercancel = () => { if (d) { const c = C[d.id]; c.e.classList.remove('drag'); set(c); d = null; } };
+}
+dlg.addEventListener('click', e => { if (e.target.id === 'teach') { dlg.close(); learn(0); } });
 $('hint').onclick = () => {
   if (busy) return; const F = R.F, h = G.hint(R); bad = 0;
   if (!h) { quiet = false; toast('Hyödyllisiä siirtoja ei ole'); return stuck(); }
@@ -1180,7 +1293,7 @@ function drawC() {
   if (!F.stock.length && (!F.waste.length || !F.turns)) { if (F.waste.length) toast('Pakan kierrokset on käytetty'); return; }
   snap(); const m = G.draw(R); LOG.ev(R, m.length ? 'd' : 'r'); after(m);
 }
-function nope(id) { LOG.ev(R, 'x ' + LOG.cn(id)); if (++bad === 3 && G.hint(R)) toast('Etsitkö siirtoa? Vihje näyttää seuraavan.', 2400); const e = els[id]; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 320); }
+function nope(id) { LOG.ev(R, 'x ' + LOG.cn(id)); ++bad === 3 && G.hint(R) ? toast('Etsitkö siirtoa? Vihje näyttää seuraavan.', 2400) : toast(whyStay(id), 3600); const e = els[id]; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 320); }
 function tap(id) {
   const F = R.F, l = G.locate(F, id); if (l.t === 'stock') return drawC(); if (!G.movable(R, l)) return nope(id);
   if (l.t !== 'found' && l.idx === G.pile(F, l).length - 1) for (let p = 0; p < 4; p++) if (G.canFound(R, id, p)) return go(l, { t: 'found', p });
@@ -1239,6 +1352,13 @@ board.onpointerup = e => {
   for (let p = 0; p < 7; p++) if (!(d.l.t === 'tab' && d.l.p === p) && G.canTab(R, id, p)) { const t = R.F.tab[p]; c.push({ t: 'tab', p, a: over(r, { x: L.col[p], y: L.top, h: (t.length ? pos[last(t)].y : L.top) + L.ch - L.top }) }); }
   c.sort((a, b) => b.a - a.a); if (c[0] && c[0].a > 0) return go(d.l, { t: c[0].t, p: c[0].p });
   if ([0, 6].some(p => G.webbed(R, p) && !(d.l.t === 'tab' && d.l.p === p) && over(r, { x: L.col[p], y: L.top, h: L.H - L.top }) > L.cw * L.ch * .4)) foe('Tämä sarake on minun!', 1);
+  else {
+    /* Kerrotaan syy, kun kortti pudotettiin selvästi johonkin muualle kuin omalle paikalleen */
+    const own = d.l.t === 'tab' ? 't' + d.l.p : d.l.t === 'found' ? 'f' + d.l.p : 'w', spot = [{ k: 'w', a: own === 'w' ? over(r, { ...pos[id], h: L.ch }) : 0 }];
+    for (let p = 0; p < 4; p++) spot.push({ k: 'f' + p, t: 'found', p, a: over(r, { x: L.col[3 + p], y: 0, h: L.ch }) });
+    for (let p = 0; p < 7; p++) { const t = R.F.tab[p]; spot.push({ k: 't' + p, t: 'tab', p, a: over(r, { x: L.col[p], y: L.top, h: (t.length ? pos[last(t)].y : L.top) + L.ch - L.top }) }); }
+    const s = spot.sort((a, b) => b.a - a.a)[0]; if (s.t && s.k !== own && s.a > L.cw * L.ch * .2) toast(whyNot(d.ids, s), 3600);
+  }
   render(d.ids);
 };
 board.onpointercancel = () => { const d = drag; drag = null; if (d && d.ids) render(); };
