@@ -1,6 +1,10 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.14', d: '2026-12-28', n: 'Kerroksen saalis', l: [
+    'Kerroksen jälkeen näet ennen kauppaa, mitä kerroksesta sait. Löydetty aarre, taika tai kynttilä näkyy kuvan ja selityksen kanssa.',
+    'Kaupassa näkyvät samat aarre- ja taikapaikat kuin pelipöydällä, myös tyhjät.',
+    'Kutsuhuudon kuvaus kertoo, minkä kortin taika siirtää. Itse taika ei muuttunut.'] },
   { v: '1.13', d: '2026-12-28', n: 'Aavekortti selitettynä', l: [
     'Aavekortin kuvaus kertoo nyt, mihin kortin voi pinota ja milloin siitä saa pisteitä. Itse kortti ei muuttunut.'] },
   { v: '1.12', d: '2026-12-28', n: 'Mitä ylityksestä saa', l: [

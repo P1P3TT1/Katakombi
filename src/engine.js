@@ -54,7 +54,7 @@ const OMENS = {
 };
 const POTIONS = {
   soihtu:  { n: 'Soihtu',       p: 3, d: 'Kääntää kaikki sarakkeiden piilokortit näkyviin. Ei anna pisteitä.' },
-  kutsu:   { n: 'Kutsuhuuto',   p: 4, d: 'Siirtää seuraavan sopivan kortin suoraan peruspinoon, oli se missä tahansa.' },
+  kutsu:   { n: 'Kutsuhuuto',   p: 4, d: 'Siirtää peruspinoon pienimmän kortin, joka sinne nyt käy, oli se missä tahansa.' },
   viima:   { n: 'Viima',        p: 3, d: 'Antaa yhden lisäkierroksen pakasta.' },
   juoma:   { n: 'Äänirauta',    p: 3, d: 'Nostaa kaikua neljällä.' }
 };
@@ -408,6 +408,7 @@ const useful = R => !!hint(R);
 const freeRelics = R => Object.keys(RELICS).filter(k => !has(R, k) && (!LOCKED.includes(k) || R.unl.includes(k)));
 /* Kolikot tavoitteen ylityksestä: yksi jokaisesta 50 prosentista */
 const EXTRA = 5, extra = R => Math.max(0, Math.min(EXTRA, Math.floor((R.F.score / R.F.quota - 1) * 2)));
+/* Saaliin rivi: [syy, arvo, löytö]. Löytö { t, k } näytetään kuvan kanssa. */
 function endFloor(R) {
   const F = R.F, out = []; seedAt(R, 'kauppa');
   const coins = (n, why) => { if (n > 0) { R.coins += n; out.push([why, '+' + n]); } };
@@ -420,12 +421,12 @@ function endFloor(R) {
   if (F.rew === 'kolikot') coins(5, 'Oven palkkio');
   if (F.rew === 'aarre') {
     const k = pick(freeRelics(R));
-    if (k && R.relics.length < slots(R)) { addRelic(R, k); out.push(['Oven palkkio', RELICS[k].n]); } else coins(5, 'Aarrepaikat täynnä');
+    if (k && R.relics.length < slots(R)) { addRelic(R, k); out.push(['Oven palkkio', RELICS[k].n, { t: 'relic', k }]); } else coins(5, 'Aarrepaikat täynnä');
   }
   if (F.rew === 'rohto') {
-    if (R.potions.length < POTS) { const k = pick(Object.keys(POTIONS)); R.potions.push(k); out.push(['Oven palkkio', POTIONS[k].n]); } else coins(3, 'Taikapaikat täynnä');
+    if (R.potions.length < POTS) { const k = pick(Object.keys(POTIONS)); R.potions.push(k); out.push(['Oven palkkio', POTIONS[k].n, { t: 'potion', k }]); } else coins(3, 'Taikapaikat täynnä');
   }
-  if (F.rew === 'kynttila') { if (R.candles < maxCandles(R)) { R.candles++; out.push(['Oven palkkio', '+1 kynttilä']); } else coins(5, 'Kynttilöitä on jo täysi määrä'); }
+  if (F.rew === 'kynttila') { if (R.candles < maxCandles(R)) { R.candles++; out.push(['Oven palkkio', '+1 kynttilä', { t: 'candle', k: 'candle' }]); } else coins(5, 'Kynttilöitä on jo täysi määrä'); }
   if (cleared(R)) { R.stats.cleared++; coins(4, 'Koko pakka pelattu'); }
   R.loot = out;
   if (R.floor >= FLOORS) { R.phase = 'won'; return; }

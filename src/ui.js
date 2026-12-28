@@ -279,6 +279,9 @@ function render(m) {
   turns.textContent = '↻ ' + F.turns; put(turns, col[0] + 3, ch - 26);
   hud();
 }
+/* Aarre- ja taikapaikat, myös tyhjät: samat pelipöydällä ja kaupassa */
+const beltHtml = () => Array.from({ length: Math.max(G.slots(R), R.relics.length) }, (_, i) => { const r = R.relics[i]; return r ? `<button data-r="${r}" aria-label="${G.RELICS[r].n}">${ic(r)}</button>` : '<button disabled aria-label="Tyhjä aarrepaikka"><i></i></button>'; }).join('') +
+    Array.from({ length: G.POTS }, (_, i) => { const p = R.potions[i]; return p ? `<button class="pot" data-p="${i}" aria-label="Taika: ${G.POTIONS[p].n}">${ic(p)}</button>` : '<button class="pot" disabled aria-label="Tyhjä taikapaikka"><i></i></button>'; }).join('');
 function hud() {
   const F = R.F, met = G.met(R), B = G.BOSS[F.boss];
   $('fl').innerHTML = `Kerros ${R.floor} / ${G.FLOORS}${R.omen ? ` <small>${G.OMENS[R.omen].n}</small>` : ''}`; $('coins').textContent = R.coins; $('cands').textContent = `${R.candles}/${G.maxCandles(R)}`;
@@ -298,8 +301,7 @@ function hud() {
   $('burn').disabled = busy || !R.candles; $('finish').hidden = !G.canFinish(R); $('descend').hidden = !met; 
   const lost = !busy && !met && !R.candles && !(F.undos && undoS.length) && !G.useful(R) && !G.helping(R).length;
   $('burn').hidden = met || lost; $('quit').hidden = !lost;
-  $('belt').innerHTML = Array.from({ length: Math.max(G.slots(R), R.relics.length) }, (_, i) => { const r = R.relics[i]; return r ? `<button data-r="${r}" aria-label="${G.RELICS[r].n}">${ic(r)}</button>` : '<button disabled aria-label="Tyhjä aarrepaikka"><i></i></button>'; }).join('') +
-    Array.from({ length: G.POTS }, (_, i) => { const p = R.potions[i]; return p ? `<button class="pot" data-p="${i}" aria-label="Taika: ${G.POTIONS[p].n}">${ic(p)}</button>` : '<button class="pot" disabled aria-label="Tyhjä taikapaikka"><i></i></button>'; }).join('');
+  $('belt').innerHTML = beltHtml();
 }
 function quaff(i) { const k = R.potions[i]; if (!G.usePotion(R, i)) return toast('Taialle ei ole nyt käyttöä'); undoS = []; quiet = false; LOG.ev(R, 'p ' + k); after(); }
 function relicInfo(k, back) {
@@ -550,8 +552,8 @@ function meet() {
 }
 function descend() {
   clearTimeout(stT); undoS = []; const g = feats(true); LOG.floorEnd(R, 'selvitetty'); G.endFloor(R); g.push(...feats());
-  g.forEach(k => R.loot.push(['Saavutus: ' + FEATS[k][0], G.RELICS[k].n]));
-  if (R.phase === 'won') return end(true); LOG.shop(R); save(); shop(); $('shop').scrollTop = 0;
+  g.forEach(k => R.loot.push(['Saavutus: ' + FEATS[k][0], G.RELICS[k].n, { t: 'feat', k }]));
+  if (R.phase === 'won') return end(true); R.tally = true; LOG.shop(R); save(); shop(); $('shop').scrollTop = 0;
 }
 function end(won, quit) {
   clearTimeout(stT); R.phase = won ? 'won' : 'dead'; store(KEY, null); LOG.end(R, won ? 'voitto' : quit ? 'luovutus' : 'umpikuja');
@@ -571,26 +573,37 @@ function end(won, quit) {
   $('note').onchange = e => LOG.note({ note: e.target.value });
 }
 const mini = c => `<span class="mini ${c.e || ''} ${G.red(c.id) ? 'r' : ''}">${LAB[rank(c.id)]}${SUIT[suit(c.id)]}</span>`;
+const CANDLE = { n: 'Kynttilä', d: 'Pelastaa yhdestä umpikujasta.' };
 const doorPic = (k, pic) => `<svg viewBox="0 0 160 130" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0h160v130H0z" fill="var(--g3)"/><path d="M28 130V72a52 52 0 01104 0v58z" fill="none" stroke="var(--g)" stroke-width="13" stroke-dasharray="20 3"/><path d="M36 130V72a44 44 0 0188 0v58z" fill="${k === 'rauha' ? '#f9dfa9' : '#1a060d'}"/>${pic}</svg>`;
 const HP = { rauha: '<path d="M58 130l10-34h24l10 34z" fill="#ab4640"/>', kuilu: '<path d="M52 130l22-70 4 28 8-34 4 40 18 36z" fill="var(--ver2)"/>', kolme: '<g fill="#fbeedd"><path d="M50 72l22-6 9 38-22 6z"/><path d="M69 62h24v40H69z" fill="#e8cdb2"/><path d="M88 66l22 6-10 38-22-6z"/></g>',
   kivi: '<path d="M42 130v-14h19v-15h19v-15h19V71h18v59z" fill="#a98474"/>', sumu: '<path d="M44 84h52v7H44zM60 98h58v7H60zM42 112h48v7H42z" fill="#d3c0e4"/>', rotat: '<path d="M46 118c0-22 16-32 34-30 14 0 26 10 34 22l-12 8z" fill="#a98474"/><circle cx="92" cy="92" r="7" fill="#d9b9a0"/><circle cx="99" cy="104" r="2.6" fill="#1a060d"/><path d="M48 116c-10 0-8 12 4 11" fill="none" stroke="#a98474" stroke-width="4"/>', tulva: '<path d="M36 96q11-10 22 0t22 0 22 0 22 0v34H36z" fill="var(--ver)"/><path d="M36 110q11-10 22 0t22 0 22 0 22 0v20H36z" fill="var(--ver2)"/>' };
+/* Kerroksen saalis ennen kauppaa. R.tally on tallessa, kunnes pelaaja jatkaa, joten näkymä säilyy myös sivun latauksen yli. */
+function spoils() {
+  const got = { relic: ['Löysit aarteen', G.RELICS], potion: ['Löysit taian', G.POTIONS], candle: ['Löysit kynttilän', { candle: CANDLE }] };
+  const kind = f => R.loot.filter(l => f(l[2])), coin = l => /^\+\d+$/.test(l[1]) ? +l[1] : 0, svg = '<svg aria-hidden="true"><use href="#coin"/></svg>';
+  $('shopIn').innerHTML = `${R.F.boss ? `<div class="beat">${foeSvg(R.F.boss, 'fallen')}<h2>${G.BOSS[R.F.boss].n} voitettu</h2></div>` : `<h2>Kerros ${R.floor} selvitetty</h2>`}
+  ${kind(x => x && got[x.t]).map(([, , { t, k }]) => `<div class="find">${ic(k)}<span>${got[t][0]}</span><b>${got[t][1][k].n}</b><p>${got[t][1][k].d}</p></div>`).join('')}
+  <div class="loot">${kind(x => !x).map(l => `<div><span>${l[0]}</span><b>${l[1].id != null ? mini({ id: l[1].id, e: 'kirous' }) : l[1] + (coin(l) ? svg : '')}</b></div>`).join('')}<div class="sum"><span>Kolikoita yhteensä</span><b>+${R.loot.reduce((a, l) => a + coin(l), 0)}${svg}</b></div></div>
+  ${kind(x => x && x.t === 'feat').map(([why, n, { k }]) => `<div class="offer won">${ic(k)}<div><strong>${why}</strong><p>Uusi aarre voi nyt tulla vastaan: ${n}.</p></div></div>`).join('')}
+  <button id="toShop" class="go">Jatka kauppaan</button>`;
+}
 function shop() {
-  show('shop'); const y = $('shop').scrollTop;
-  const off = (o, i) => { const w = G.why(R, o), D = { relic: () => G.RELICS[o.k], potion: () => G.POTIONS[o.k], candle: () => ({ n: 'Kynttilä', d: 'Pelastaa yhdestä umpikujasta.' }), ench: () => ({ n: 'Lumottu kortti', d: `Valitse yksi. Lumous säilyy koko retken ja poistaa kirouksen. Hinta ${o.p}.` }) }[o.t]();
+  show('shop'); if (R.tally) return spoils(); const y = $('shop').scrollTop;
+  const off = (o, i) => { const w = G.why(R, o), D = { relic: () => G.RELICS[o.k], potion: () => G.POTIONS[o.k], candle: () => CANDLE, ench: () => ({ n: 'Lumottu kortti', d: `Valitse yksi. Lumous säilyy koko retken ja poistaa kirouksen. Hinta ${o.p}.` }) }[o.t]();
     const btn = `<button data-b="${i}" class="go" ${w ? 'disabled' : ''} aria-label="Osta ${D.n}, ${o.p} kolikkoa">${o.sold ? 'Myyty' : o.p + ' kol.'}</button>`;
     return `<div class="offer">${ic(o.t === 'ench' ? 'ench' : o.t === 'candle' ? 'candle' : o.k)}<div><strong>${D.n}</strong><p>${D.d}${w && w !== 'Myyty' ? ` <b>${w}.</b>` : ''}</p></div>${o.t === 'ench' ? '' : btn}
     ${o.t === 'ench' ? `<div class="picks">${o.c.map((c, j) => `<button data-b="${i}" data-j="${j}" ${w ? 'disabled' : ''}>${mini(c)}<span>${G.ENCH[c.e].n}</span><small>${o.got === j ? 'Ostettu' : G.ENCH[c.e].d}</small></button>`).join('')}</div>` : ''}</div>`; };
-  const pr = `<span class="purse"><span><svg><use href="#coin"/></svg>${R.coins}</span><span><svg><use href="#cand"/></svg>${R.candles}</span></span>`;
-  $('shopIn').innerHTML = `${R.F.boss ? `<div class="beat">${foeSvg(R.F.boss, 'fallen')}<h2>${G.BOSS[R.F.boss].n} voitettu</h2></div>` : `<h2>Kerros ${R.floor} selvitetty</h2>`}<div class="loot">${R.loot.map(l => `<div><span>${l[0]}</span><b>${l[1].id != null ? mini({ id: l[1].id, e: 'kirous' }) : l[1]}</b></div>`).join('')}</div>
-  <h3><span>Luukauppias</span>${pr}</h3>${R.shop.map(off).join('')}
+  const pr = `<span class="purse"><span><svg><use href="#coin"/></svg>${R.coins}</span><span><svg><use href="#cand"/></svg>${R.candles}/${G.maxCandles(R)}</span></span>`;
+  $('shopIn').innerHTML = `<h3 class="stall"><span>Luukauppias</span>${pr}</h3>
+  <p class="own">Aarteita ${R.relics.length} / ${G.slots(R)}, taikoja ${R.potions.length} / ${G.POTS}</p><div class="belt">${beltHtml()}</div>
+  ${R.shop.map(off).join('')}
   <button id="rr" ${R.coins < R.reroll ? 'disabled' : ''}>Vaihda valikoima, ${R.reroll} kolikkoa</button>
-  ${R.relics.length ? `<h3>Aarteesi</h3><div id="bag">${R.relics.map(k => `<button data-r="${k}" aria-label="${G.RELICS[k].n}">${ic(k)}</button>`).join('')}</div>` : ''}
   <h3>${R.doors.length > 1 ? 'Valitse ovi' : 'Vartija odottaa'}</h3><div id="doors" class="${R.doors.length > 2 ? 'tri' : ''}">${R.doors.map((d, i) => { const B = d.boss && G.BOSS[d.boss], hs = d.hz.map(k => G.HAZ[k]), h = B ? { n: B.n, d: B.d(G.hard(R)) } : { n: hs.map(x => x.n).join(' + '), d: hs.map(x => x.d).join(' ') };
     return `<button data-d="${i}" class="${B ? 'boss' : ''}">${B ? foeDoor(d.boss) : doorPic(d.hz[0], HP[d.hz[0]])}<b>${h.n}</b><small>${h.d}</small><em>${B ? '+5 kolikkoa' : d.rew ? 'Palkkio: ' + G.REWARD[d.rew] : 'Ei palkkiota'}</em></button>`; }).join('')}</div>`;
   $('shop').scrollTop = y;
 }
 $('shop').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.b) { const o = LOG.offer(R.shop[+d.b]); if (G.buy(R, +d.b, +d.j || 0)) LOG.did('osti ' + o + (d.j ? '#' + d.j : ''), R); feats(); save(); shop(); } else if (d.r) relicInfo(d.r, shop); else if (b.id === 'rr') { if (G.reroll(R)) LOG.did('vaihto', R); save(); shop(); } else if (d.d) { LOG.did('ovi ' + d.d, R); G.startFloor(R, R.doors[+d.d]); enter(true); } };
+  if (d.b) { const o = LOG.offer(R.shop[+d.b]); if (G.buy(R, +d.b, +d.j || 0)) LOG.did('osti ' + o + (d.j ? '#' + d.j : ''), R); feats(); save(); shop(); } else if (d.r) relicInfo(d.r, shop); else if (d.p) { const k = R.potions[+d.p], p = G.POTIONS[k]; ask(`<div class="pic">${ic(k)}</div><h2>${p.n}</h2><p>${p.d}</p>`, [['Sulje', null, 1]]); } else if (b.id === 'toShop') { delete R.tally; save(); shop(); $('shop').scrollTop = 0; } else if (b.id === 'rr') { if (G.reroll(R)) LOG.did('vaihto', R); save(); shop(); } else if (d.d) { LOG.did('ovi ' + d.d, R); G.startFloor(R, R.doors[+d.d]); enter(true); } };
 
 new ResizeObserver(() => { if (!R || $('game').hidden || drag) return; board.classList.add('noanim'); layout(); render(); void board.offsetWidth; board.classList.remove('noanim'); }).observe(table);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !$('game').hidden && !dlg.open) { e.preventDefault(); $('undo').click(); } });

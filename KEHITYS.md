@@ -70,4 +70,5 @@ Testit ovat kansiossa `tools/testit/`. Ne tarvitsevat Node.js:n ja kirjaston `pl
 - `kallot.js`: alkuruudun kallojen napautus.
 - `valilehdet.js`: keskeneräisen retken säilyminen alkuruudussa ja kahdessa välilehdessä.
 - `opastus.js`: aloitusopastus ja kiellettyjen siirtojen selitykset. `KUVAT=/polku` tallentaa kuvakaappaukset.
+- `saalis.js`: kerroksen saalisnäkymä ja kaupan aarrepaikat. `KUVAT=/polku` tallentaa kuvakaappaukset.
 - `enteet.js`: botin voitto-osuus, esimerkiksi `node tools/testit/enteet.js 400 2 kuume`.

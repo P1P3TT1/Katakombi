@@ -10,7 +10,7 @@ const mk=async(w,h,seed,S)=>{const c=await b.newContext({viewport:{width:w,heigh
  await p.goto(PAGE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(250);return p};
 const play=async(p,max)=>{for(let i=0;i<max;i++){const st=await p.evaluate(()=>({d:dlg.open,h:dlg.querySelector('h2')?.textContent,s:!document.getElementById('shop').hidden,k:!document.getElementById('descend').hidden,R:JSON.parse(localStorage.getItem('katakombi-retki-v1')||'null')?.R}));
  if(st.d){if(/sammui|voitettu/.test(st.h))return st.h;await p.click('.acts button');continue}
- if(st.s){const g=await p.$('.offer>.go:not([disabled])');if(g){await g.click();continue}await p.click('#doors button');await p.waitForTimeout(30);continue}
+ if(st.s){if(await p.$('#toShop')){await p.click('#toShop');continue}const g=await p.$('.offer>.go:not([disabled])');if(g){await g.click();continue}await p.click('#doors button');await p.waitForTimeout(30);continue}
  const R=st.R,F=R.F,P=[0,1,2,3,4,5,6];let t=null;
  for(const q of P){const a=F.tab[q];if(a.length&&[0,1,2,3].some(f=>G.canFound(R,G.last(a),f))){t=G.last(a);break}const i=a.findIndex((id,i)=>F.up[id]&&G.movable(R,{t:'tab',p:q,idx:i}));if(i>0&&!F.up[a[i-1]]&&P.some(x=>x!==q&&G.canTab(R,a[i],x))){t=a[i];break}}
  if(t==null&&F.waste.length){const c=G.last(F.waste);if([0,1,2,3].some(f=>G.canFound(R,c,f))||P.some(x=>G.canTab(R,c,x)))t=c}
