@@ -406,11 +406,13 @@ function hint(R) {
 const useful = R => !!hint(R);
 /* ----- kerrosten väli ----- */
 const freeRelics = R => Object.keys(RELICS).filter(k => !has(R, k) && (!LOCKED.includes(k) || R.unl.includes(k)));
+/* Kolikot tavoitteen ylityksestä: yksi jokaisesta 50 prosentista */
+const EXTRA = 5, extra = R => Math.max(0, Math.min(EXTRA, Math.floor((R.F.score / R.F.quota - 1) * 2)));
 function endFloor(R) {
   const F = R.F, out = []; seedAt(R, 'kauppa');
   const coins = (n, why) => { if (n > 0) { R.coins += n; out.push([why, '+' + n]); } };
   coins(4, 'Kerros selvitetty');
-  coins(Math.min(5, Math.floor((F.score / F.quota - 1) * 2)), 'Tavoitteen ylitys');
+  coins(extra(R), 'Tavoitteen ylitys');
   coins(F.turns, 'Käyttämättä jääneet kierrokset');
   if (has(R, 'arkku')) coins(3, 'Pieni arkku');
   if (F.boss) { coins(5, 'Vartija voitettu'); R.stats.bosses++; }
@@ -466,6 +468,6 @@ function buy(R, i, j) {
 function reroll(R) { if (R.coins < R.reroll) return false; R.coins -= R.reroll++; A = R; stockShop(R); return true; }
 const value = k => Math.floor(RELICS[k].p / 2);
 function sell(R, k) { const i = R.relics.indexOf(k); if (i < 0) return; R.relics.splice(i, 1); R.coins += value(k); }
-return { VER, FLOORS, POTS, LOCKED, TIERS, OMENS, slots, hard, webbed, hz, omens, hash, migrate, QUOTA, RELICS, POTIONS, ENCH, HAZ, BOSS, REWARD, HEROES, suit, rank, red, last, has, flush, newRun, startFloor, cap,
+return { VER, FLOORS, POTS, EXTRA, extra, LOCKED, TIERS, OMENS, slots, hard, webbed, hz, omens, hash, migrate, QUOTA, RELICS, POTIONS, ENCH, HAZ, BOSS, REWARD, HEROES, suit, rank, red, last, has, flush, newRun, startFloor, cap,
   locate, pile, fits, movable, canFound, canTab, move, draw, candle, usePotion, met, cleared, canFinish, finishStep, useful, hint, helping, maxCandles, endFloor, why, buy, reroll, value, sell };
 })();

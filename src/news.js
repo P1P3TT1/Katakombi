@@ -1,6 +1,9 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.12', d: '2026-12-28', n: 'Mitä ylityksestä saa', l: [
+    'Peli kertoo nyt säännöissä ja tavoitteen täyttyessä, että tavoitteen ylittämisestä saa kolikoita. Palkkiot eivät muuttuneet.',
+    'Ylityksestä ansaitut kolikot näkyvät pistemittarissa. Kun kaikki viisi ovat koossa, ylityksestä ei saa enempää.'] },
   { v: '1.11', d: '2026-12-28', n: 'Kortit erottuvat teksteistä', l: [
     'Vihjeissä, selityksissä ja harjoituksissa mainitut kortit näkyvät pieninä kortteina, punaiset punaisina ja mustat mustina.'] },
   { v: '1.10', d: '2026-12-28', n: 'Opastus uusille kulkijoille', l: [
