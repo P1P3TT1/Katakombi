@@ -129,11 +129,13 @@ svg{display:block}
 #shop{background:var(--g);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #shop>div{max-width:640px;margin:auto;padding:16px 6px 28px;display:grid;gap:10px}
 #shop h2{font-size:40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.menu{flex:0 0 46px;padding:0;display:grid;place-items:center}.menu svg{width:26px;height:26px}.beat .menu{align-self:flex-start;margin-left:auto}.stall h3>span:first-child{margin-right:auto}
 #shop h3{font:700 27px/1 var(--big);margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 /* Kaupan yläosa pysyy näkyvissä vieritettäessä. Varjo peittää sen yläpuolelle jäävän reunan. */
 .stall{position:sticky;top:0;z-index:2;margin:-16px -6px 0;padding:12px 6px 6px;background:var(--g);box-shadow:0 -60px 0 60px var(--g),0 2px 0 var(--g3);clip-path:inset(-60px -40px -2px)}
 #shop .stall h3{font-size:34px;margin:0 0 8px}
 @media(max-height:480px){.stall{position:static}}
+@media(max-width:379px){#shop .stall h3{font-size:28px}.stall .purse{gap:8px;font-size:18px}.beat{gap:10px}#shop .beat>svg{width:84px;height:81px}}
 .loot{display:grid;gap:0 18px}
 .loot div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--g3)}
 .loot .sum{border:0;font-size:22px;padding-top:8px;grid-column:1/-1}.loot b{display:flex;gap:5px;align-items:center;white-space:nowrap}.loot svg{width:18px;height:18px}
@@ -159,7 +161,7 @@ svg{display:block}
 #doors button{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 10px 14px;background:var(--g2);border-radius:120px 120px 12px 12px;overflow:hidden}
 #doors svg{width:calc(100% + 20px);flex:none;margin:0 -10px;height:auto;aspect-ratio:160/130;max-height:250px}#doors svg svg{margin:0}
 #doors .boss{border-radius:18px}#doors .boss svg{aspect-ratio:400/270;max-height:400px}#doors .boss b{font-size:38px;margin-top:6px}#doors .boss small{font-size:18px;color:var(--ink)}
-.beat{display:flex;align-items:center;gap:16px}.beat svg{width:110px;height:106px;flex:none}#shop .beat h2{font-size:clamp(28px,8.4vw,40px);overflow-wrap:anywhere}
+.beat{display:flex;align-items:center;gap:16px}.beat>svg{width:110px;height:106px;flex:none}#shop .beat h2{font-size:clamp(28px,8.4vw,40px);overflow-wrap:anywhere}
 #doors b{font:700 25px/1 var(--big)}
 #doors small{font-size:16px;font-weight:400;color:var(--dim)}
 #doors em{font-style:normal;color:var(--ver);margin-top:auto}

@@ -38,5 +38,12 @@ const { chromium } = require('playwright'), G = eval(fs.readFileSync(path.join(R
     await p.click('#shop .belt [data-p="1"]'); ok('taian kuvaus kaupassa', /pienimmän kortin/.test(await p.textContent('#dlg'))); await p.context().close(); }
   { const { p } = await start('rohto', { floor: 3, asc: 6, feats: [], omen: 'perinto', relics: ['lapio'] }, 360, 640); ok('vartija, saavutus ja kirous', /voitettu/.test(await text(p, 'h2')) && /Saavutus: Haudan yli/.test(await text(p, '.won')) && await p.locator('.loot .kirous').count() === 1); await shot(p, 'saalis-vartija');
     const w = await p.evaluate(() => { const s = document.getElementById('shop'); return s.scrollWidth <= s.clientWidth; }); ok('ei sivuttaisvieritystä', w); await p.click('#toShop'); await shot(p, 'ovet-taso7'); await p.click('#doors button'); ok('Perintö: kolme aarrepaikkaa', /1 \/ 3/.test(await own(p)) && await p.locator('#shop .belt button').count() === 6, await own(p)); await shot(p, 'kauppa-perinto'); await p.context().close(); }
+  /* Valikko joka näkymässä: alkuvalikosta palataan samaan näkymään, ja luovutus päättää retken */
+  for (const [w, h] of [[320, 560], [390, 844]]) { const { p, R } = await start('aarre', { floor: 4 }, w, h);
+    for (const [n, sel, next] of [['saalis', '.loot', '#toShop'], ['ovi', '#doors', '#doors button'], ['kauppa', '#toFloor', '']]) {
+      const a = JSON.stringify(await R()); await shot(p, `valikko-${n}-${w}`); await p.click('#shop .menu'); await p.click('.acts button:has-text("Alkuvalikkoon")'); ok(`${n} ${w}: alkuvalikko`, await p.isVisible('#title'));
+      await p.click('#cont'); ok(`${n} ${w}: paluu samaan näkymään`, await p.locator(sel).count() === 1 && JSON.stringify(await R()) === a);
+      ok(`${n} ${w}: ei sivuttaisvieritystä`, await p.evaluate(() => { const s = document.getElementById('shop'); return s.scrollWidth <= s.clientWidth && [...s.querySelectorAll('.top *,.stall h3 *')].every(e => e.getBoundingClientRect().right <= innerWidth); })); if (next) await p.click(next); }
+    await p.click('#shop .menu'); await p.click('.acts .danger'); await p.click('.acts .danger'); const t = await p.textContent('#dlg'); ok(`luovutus kaupassa ${w}`, /päättyi kerrokseen 4/.test(t) && !/puuttumaan/.test(t) && await p.evaluate(() => !localStorage.getItem('katakombi-retki-v1')), t); await p.context().close(); }
   ok('ei virheitä', !errs.length, errs.join('\n')); console.log(bad ? `${bad} virhettä` : 'Kaikki kunnossa'); await b.close(); process.exit(bad ? 1 : 0);
 })();
