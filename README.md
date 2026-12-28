@@ -30,6 +30,8 @@ Avaa `index.html` selaimessa. Peli on yksi tiedosto, eikä se tarvitse palvelint
 2. Lisää pelaajalle näkyvistä muutoksista merkintä `src/news.js`-tiedoston alkuun: versio, päivämäärä ja muutokset lyhyesti.
 3. Aja `./build.sh` ja lisää myös uusi `index.html` committiin.
 
+Pelitietojen rakenne, tehdyt päätökset ja testien käyttö on kuvattu tiedostossa [KEHITYS.md](KEHITYS.md).
+
 ### Tasapainon mittaaminen
 
 Tasapainoa voi mitata simulaatiolla, jossa botti pelaa retkiä (tarvitsee Node.js:n):

@@ -1,0 +1,11 @@
+/* Palaute ja pelitiedot viidessä tilanteessa: Pages, estetty kirjoitus, kirjautumaton, omistaja, tallennus pois */
+const path = require('path'), ROOT = process.env.KATAKOMBI || path.join(__dirname, '../..'), PAGE = 'file://' + path.join(ROOT, 'index.html');
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+for(const mode of ['pages','estetty','kirjautumaton','omistaja','tallennus pois']){const c=await b.newContext({viewport:{width:360,height:633}});const p=await c.newPage();p.on('pageerror',e=>console.log('VIRHE',mode,e.stack));await p.route(/^https?:/,r=>r.abort());
+await p.addInitScript(mode=>{if(!localStorage.getItem('katakombi-meta-v1'))localStorage.setItem('katakombi-meta-v1','{"runs":3,"best":5}');if(mode==='tallennus pois')localStorage.setItem('katakombi-loki-v1','{"on":false,"own":true,"pend":{},"hist":[]}');window.W={};
+if(mode==='pages')return;window.claude={use:async n=>mode==='kirjautumaton'?null:{doc:k=>({get:async()=>({exists:k in W,data:()=>W[k],metadata:{}}),set:async v=>{if(mode==='estetty')throw Object.assign(new Error('denied'),{code:'permission-denied'});W[k]=v}}),collection:()=>{const q={orderBy:()=>q,limit:()=>q,get:async()=>({docs:[]})};return q}}}},mode);
+await p.goto(PAGE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(300);await p.click('#new');await p.click('.acts .go');await p.click('.opts button:nth-child(4)');await p.waitForTimeout(1000);
+for(let i=0;i<4;i++)await p.locator('.slot').first().click({position:{x:9,y:9},force:true});
+await p.click('#help');await p.click('.acts button:has-text("Luovuta")');await p.click('.acts button:has-text("Luovuta")');await p.waitForTimeout(300);
+const end=await p.evaluate(()=>({palaute:!!document.getElementById('note'),pend:Object.keys(JSON.parse(localStorage.getItem('katakombi-loki-v1')).pend).length,kirjoitettu:Object.keys(W)}));if(end.palaute){await p.fill('#note','hei');await p.click('.acts button:nth-child(2)');await p.waitForTimeout(200);end.viesti=await p.evaluate(()=>Object.values(W).find(x=>x.note)?.note)}else await p.click('.acts button:nth-child(2)');
+await p.click('#diary');await p.waitForTimeout(200);const d=await p.innerText('#dlg');console.log(mode,JSON.stringify(end),'päiväkirjassa retki:',/Viimeisimmät/.test(d),'pelitiedot-osio:',/Pelitiedot/.test(d));await c.close()}await b.close()})()
