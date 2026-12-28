@@ -1,6 +1,19 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.17', d: '2026-12-28', n: 'Kukkaro näkyvissä', l: [
+    'Kaupan yläosa pysyy paikallaan, joten kolikot, kynttilät, aarteet ja taiat näkyvät koko ajan.'] },
+  { v: '1.16', d: '2026-12-28', n: 'Ässä hihassa selitettynä', l: [
+    'Kuvaus kertoo nyt, ettei valmiina olevista ässistä saa pisteitä eikä lumouksen etua. Itse aarre ei muuttunut.'] },
+  { v: '1.15', d: '2026-12-28', n: 'Ensin ovi, sitten kauppa', l: [
+    'Seuraava ovi valitaan omassa näkymässään ennen kauppaa, joten voit ostaa sen mukaan, mitä edessä on.',
+    'Valinta on lopullinen, joten kaupan tarjonta selviää vasta sen jälkeen.'] },
+  { v: '1.14', d: '2026-12-28', n: 'Kerroksen saalis', l: [
+    'Kerroksen jälkeen näet ennen kauppaa, mitä kerroksesta sait. Löydetty aarre, taika tai kynttilä näkyy kuvan ja selityksen kanssa.',
+    'Kaupassa näkyvät samat aarre- ja taikapaikat kuin pelipöydällä, myös tyhjät.',
+    'Kutsuhuudon kuvaus kertoo, minkä kortin taika siirtää. Itse taika ei muuttunut.'] },
+  { v: '1.13', d: '2026-12-28', n: 'Aavekortti selitettynä', l: [
+    'Aavekortin kuvaus kertoo nyt, mihin kortin voi pinota ja milloin siitä saa pisteitä. Itse kortti ei muuttunut.'] },
   { v: '1.12', d: '2026-12-28', n: 'Mitä ylityksestä saa', l: [
     'Peli kertoo nyt säännöissä ja tavoitteen täyttyessä, että tavoitteen ylittämisestä saa kolikoita. Palkkiot eivät muuttuneet.',
     'Ylityksestä ansaitut kolikot näkyvät pistemittarissa. Kun kaikki viisi ovat koossa, ylityksestä ei saa enempää.'] },

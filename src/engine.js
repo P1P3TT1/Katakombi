@@ -13,7 +13,7 @@ const RELICS = {
   kaiku:   { n: 'Kaikukammio',      p: 6, d: 'Kaiun katto nousee kuudella.' },
   kruunu:  { n: 'Murtunut kruunu',  p: 9, d: 'Tyhjään sarakkeeseen saa siirtää minkä tahansa kortin.' },
   lasi:    { n: 'Tiimalasi',        p: 6, d: 'Yksi lisäkierros pakasta joka kerroksessa.' },
-  hiha:    { n: 'Ässä hihassa',     p: 7, d: 'Kaksi ässää on valmiina peruspinoissa kerroksen alkaessa.' },
+  hiha:    { n: 'Ässä hihassa',     p: 7, d: 'Kaksi ässää on valmiina peruspinoissa kerroksen alkaessa. Niistä ei saa pisteitä eikä lumouksen etua.' },
   korppi:  { n: 'Korppi',           p: 4, d: 'Näet pakan seuraavan kortin.' },
   kera:    { n: 'Lankakerä',        p: 4, d: 'Neljä lisäperuutusta joka kerroksessa.' },
   arkku:   { n: 'Pieni arkku',      p: 5, d: 'Kolme lisäkolikkoa jokaisesta kerroksesta.' },
@@ -54,14 +54,14 @@ const OMENS = {
 };
 const POTIONS = {
   soihtu:  { n: 'Soihtu',       p: 3, d: 'Kääntää kaikki sarakkeiden piilokortit näkyviin. Ei anna pisteitä.' },
-  kutsu:   { n: 'Kutsuhuuto',   p: 4, d: 'Siirtää seuraavan sopivan kortin suoraan peruspinoon, oli se missä tahansa.' },
+  kutsu:   { n: 'Kutsuhuuto',   p: 4, d: 'Siirtää peruspinoon pienimmän kortin, joka sinne nyt käy, oli se missä tahansa.' },
   viima:   { n: 'Viima',        p: 3, d: 'Antaa yhden lisäkierroksen pakasta.' },
   juoma:   { n: 'Äänirauta',    p: 3, d: 'Nostaa kaikua neljällä.' }
 };
 const ENCH = {
   kulta:  { n: 'Kultakortti',  d: '+2 kolikkoa peruspinoon siirrettäessä' },
   hehku:  { n: 'Hehkukortti',  d: 'Kolminkertaiset pisteet peruspinossa' },
-  aave:   { n: 'Aavekortti',   d: 'Pinoutuu väristä välittämättä. Antaa 15 pistettä, kun sen päälle pinotaan' },
+  aave:   { n: 'Aavekortti',   d: 'Pöydällä värillä ei ole väliä, ei kortin alla eikä päällä. Antaa kerran kerroksessa 15 pistettä, kun sen päälle siirretään kortti' },
   riimu:  { n: 'Riimukortti',  d: 'Nostaa kaikua kolmella' },
   kirous: { n: 'Kirottu kortti', d: 'Ei pisteitä, ja kaiku nollautuu' }
 };
@@ -408,6 +408,7 @@ const useful = R => !!hint(R);
 const freeRelics = R => Object.keys(RELICS).filter(k => !has(R, k) && (!LOCKED.includes(k) || R.unl.includes(k)));
 /* Kolikot tavoitteen ylityksestä: yksi jokaisesta 50 prosentista */
 const EXTRA = 5, extra = R => Math.max(0, Math.min(EXTRA, Math.floor((R.F.score / R.F.quota - 1) * 2)));
+/* Saaliin rivi: [syy, arvo, löytö]. Löytö { t, k } näytetään kuvan kanssa. */
 function endFloor(R) {
   const F = R.F, out = []; seedAt(R, 'kauppa');
   const coins = (n, why) => { if (n > 0) { R.coins += n; out.push([why, '+' + n]); } };
@@ -420,12 +421,12 @@ function endFloor(R) {
   if (F.rew === 'kolikot') coins(5, 'Oven palkkio');
   if (F.rew === 'aarre') {
     const k = pick(freeRelics(R));
-    if (k && R.relics.length < slots(R)) { addRelic(R, k); out.push(['Oven palkkio', RELICS[k].n]); } else coins(5, 'Aarrepaikat täynnä');
+    if (k && R.relics.length < slots(R)) { addRelic(R, k); out.push(['Oven palkkio', RELICS[k].n, { t: 'relic', k }]); } else coins(5, 'Aarrepaikat täynnä');
   }
   if (F.rew === 'rohto') {
-    if (R.potions.length < POTS) { const k = pick(Object.keys(POTIONS)); R.potions.push(k); out.push(['Oven palkkio', POTIONS[k].n]); } else coins(3, 'Taikapaikat täynnä');
+    if (R.potions.length < POTS) { const k = pick(Object.keys(POTIONS)); R.potions.push(k); out.push(['Oven palkkio', POTIONS[k].n, { t: 'potion', k }]); } else coins(3, 'Taikapaikat täynnä');
   }
-  if (F.rew === 'kynttila') { if (R.candles < maxCandles(R)) { R.candles++; out.push(['Oven palkkio', '+1 kynttilä']); } else coins(5, 'Kynttilöitä on jo täysi määrä'); }
+  if (F.rew === 'kynttila') { if (R.candles < maxCandles(R)) { R.candles++; out.push(['Oven palkkio', '+1 kynttilä', { t: 'candle', k: 'candle' }]); } else coins(5, 'Kynttilöitä on jo täysi määrä'); }
   if (cleared(R)) { R.stats.cleared++; coins(4, 'Koko pakka pelattu'); }
   R.loot = out;
   if (R.floor >= FLOORS) { R.phase = 'won'; return; }

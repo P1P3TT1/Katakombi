@@ -47,6 +47,7 @@ Enteistä heikoimmat ovat Kultakuume (45 %) ja Kolmen laki (47 %), vahvin on Aav
 - **Avoimella pöydällä kaiku ei kasva.** Vain riimukortit ja Äänirauta nostavat sitä. Muuten ”Pelaa loppuun” antaa valtavan pistepotin.
 - **Peli kertoo umpikujasta selvästi** eikä tarjoa keinoja, joista ei ole apua.
 - **Palautetta kysytään vain, kun se tallentuu.** GitHub Pagesissa ja julkisella linkillä mitään ei kerätä.
+- **Ovi valitaan ennen kauppaa, eikä sitä voi vaihtaa.** Rogueliken valintoja tehdään välillä tietämättä, mitä on tulossa.
 - **Kortteja ei saa paljastaa vahingossa.** Tärähdys on tehty `translate`-ominaisuudella, koska `transform` kumoaisi kortin kääntöasennon.
 - **Hahmoissa ei käytetä etnisiä stereotypioita.** Vartijat ovat pääkalloja, kulkijat eläviä ihmisiä.
 - **Kalahtavat kallot ovat salaisuus.** Muutosloki vain vihjaa niistä.
@@ -70,4 +71,6 @@ Testit ovat kansiossa `tools/testit/`. Ne tarvitsevat Node.js:n ja kirjaston `pl
 - `kallot.js`: alkuruudun kallojen napautus.
 - `valilehdet.js`: keskeneräisen retken säilyminen alkuruudussa ja kahdessa välilehdessä.
 - `opastus.js`: aloitusopastus ja kiellettyjen siirtojen selitykset. `KUVAT=/polku` tallentaa kuvakaappaukset.
+- `saalis.js`: kerrosten väli, eli saalis, oven valinta ja kauppa. `KUVAT=/polku` tallentaa kuvakaappaukset.
+- `paivitys.js`: keskeneräinen retki versiopäivityksen yli. Vertaa vanhaa git-viitettä uuteen, esimerkiksi `node tools/testit/paivitys.js origin/main`.
 - `enteet.js`: botin voitto-osuus, esimerkiksi `node tools/testit/enteet.js 400 2 kuume`.
