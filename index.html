@@ -286,7 +286,7 @@ const POTIONS = {
 const ENCH = {
   kulta:  { n: 'Kultakortti',  d: '+2 kolikkoa peruspinoon siirrettäessä' },
   hehku:  { n: 'Hehkukortti',  d: 'Kolminkertaiset pisteet peruspinossa' },
-  aave:   { n: 'Aavekortti',   d: 'Pinoutuu väristä välittämättä. Antaa 15 pistettä, kun sen päälle pinotaan' },
+  aave:   { n: 'Aavekortti',   d: 'Pöydällä värillä ei ole väliä, ei kortin alla eikä päällä. Antaa kerran kerroksessa 15 pistettä, kun sen päälle siirretään kortti' },
   riimu:  { n: 'Riimukortti',  d: 'Nostaa kaikua kolmella' },
   kirous: { n: 'Kirottu kortti', d: 'Ei pisteitä, ja kaiku nollautuu' }
 };
@@ -809,6 +809,8 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.13', d: '2026-12-28', n: 'Aavekortti selitettynä', l: [
+    'Aavekortin kuvaus kertoo nyt, mihin kortin voi pinota ja milloin siitä saa pisteitä. Itse kortti ei muuttunut.'] },
   { v: '1.12', d: '2026-12-28', n: 'Mitä ylityksestä saa', l: [
     'Peli kertoo nyt säännöissä ja tavoitteen täyttyessä, että tavoitteen ylittämisestä saa kolikoita. Palkkiot eivät muuttuneet.',
     'Ylityksestä ansaitut kolikot näkyvät pistemittarissa. Kun kaikki viisi ovat koossa, ylityksestä ei saa enempää.'] },
@@ -978,7 +980,8 @@ const RULES = `<h2>Säännöt</h2><button id="teach">Harjoittele korttien siirt�
 <li><b>Vartijat</b> odottavat kerroksissa 3, 6 ja 9. Kullekin kerrokselle arvotaan yksi kahdesta.</li>
 <li><b>Enteet.</b> Retken alussa voit valita enteen, joka muuttaa koko retken sääntöjä sekä hyvään että huonoon suuntaan.</li></ul>
 <p>Napautus siirtää kortin parhaaseen paikkaan, raahaamalla valitset paikan itse.</p>
-<p><b>Lumotut kortit:</b> ${Object.entries(G.ENCH).map(([k, e]) => `<span class="mini ${k}" style="font-size:16px;padding:1px 6px">${e.n}</span> ${e.d}`).join('. ')}.</p>`;
+<p><b>Lumotut kortit:</b> ${Object.entries(G.ENCH).map(([k, e]) => `<span class="mini ${k}" style="font-size:16px;padding:1px 6px">${e.n}</span> ${e.d}`).join('. ')}.</p>
+<p>Peruspinossa aavekorttikin noudattaa tavallista järjestystä: maan pitää olla oikea.</p>`;
 
 /* ----- näkymät ----- */
 function show(v) {

@@ -119,7 +119,8 @@ const RULES = `<h2>Säännöt</h2><button id="teach">Harjoittele korttien siirt�
 <li><b>Vartijat</b> odottavat kerroksissa 3, 6 ja 9. Kullekin kerrokselle arvotaan yksi kahdesta.</li>
 <li><b>Enteet.</b> Retken alussa voit valita enteen, joka muuttaa koko retken sääntöjä sekä hyvään että huonoon suuntaan.</li></ul>
 <p>Napautus siirtää kortin parhaaseen paikkaan, raahaamalla valitset paikan itse.</p>
-<p><b>Lumotut kortit:</b> ${Object.entries(G.ENCH).map(([k, e]) => `<span class="mini ${k}" style="font-size:16px;padding:1px 6px">${e.n}</span> ${e.d}`).join('. ')}.</p>`;
+<p><b>Lumotut kortit:</b> ${Object.entries(G.ENCH).map(([k, e]) => `<span class="mini ${k}" style="font-size:16px;padding:1px 6px">${e.n}</span> ${e.d}`).join('. ')}.</p>
+<p>Peruspinossa aavekorttikin noudattaa tavallista järjestystä: maan pitää olla oikea.</p>`;
 
 /* ----- näkymät ----- */
 function show(v) {
