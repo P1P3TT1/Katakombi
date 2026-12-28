@@ -190,7 +190,7 @@ svg{display:block}
 .opts [aria-pressed=true]{background:var(--card);color:var(--black)}
 .opts em,.om em{font-style:normal;color:var(--ver)}.opts i,.om i{font-style:normal;color:#ffb3a3}
 .step{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;text-align:center}.step b{font-size:20px;line-height:1.15}.step button{font-size:26px;padding:0}#dlg #lvlD{margin:8px 0 0;min-height:4.1em;font-size:17px}
-#dlg:has(#who){max-height:97%;padding-top:14px}#dlg:has(#who) .acts{grid-template-columns:3fr 2fr;position:sticky;bottom:-18px;margin:10px -20px -18px;padding:10px 20px 18px;background:var(--g2)}#dlg:has(#who) h2{font-size:32px;margin:0}#dlg:has(#who) h3{margin:10px 0 6px}#who button{padding:6px 12px 6px 6px;grid-template-columns:68px minmax(0,1fr);column-gap:12px;min-height:80px;align-content:center}#who .mug{grid-row:1/3;width:68px;height:68px}#who b{align-self:end}#who span{align-self:start;font-size:16px;line-height:1.2}#who :disabled .mug{filter:brightness(.25)}
+#dlg:has(#who){max-height:97%;padding-top:14px}#dlg:has(#who) .acts{grid-template-columns:3fr 2fr;position:sticky;bottom:-18px;margin:10px -20px -18px;padding:10px 20px 18px;background:var(--g2)}#dlg:has(#who) h2{font-size:32px;margin:0}#dlg:has(#who) h3{margin:10px 0 6px}#who button{padding:6px 12px 6px 6px;grid-template-columns:68px minmax(0,1fr);column-gap:12px;min-height:80px;align-content:center}#who .mug{grid-row:1/3;width:68px;height:68px}#who b{align-self:end;display:flex;justify-content:space-between;align-items:baseline;gap:8px}#who small{white-space:nowrap;font-size:15px;font-weight:400}#who span{align-self:start;font-size:16px;line-height:1.2}#who :disabled .mug{filter:brightness(.25)}
 .mug{border-radius:8px;overflow:hidden}.mugged{display:flex;align-items:center;gap:8px}.mugged .mug,.runs .mug{width:36px;height:36px}#dlg .runs li{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:10px}#dlg .runs .mug{grid-row:1/3}
 .bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center}.bars i{height:14px;background:var(--ver);border-radius:3px;min-width:2px}.bars b{font-variant-numeric:tabular-nums}
 #dlg .runs{list-style:none;padding:0}
@@ -826,6 +826,10 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.23', d: '2026-12-28', n: 'Jokaiselle oma polku', l: [
+    'Vaikeustasot avataan nyt jokaisella kulkijalla erikseen. Auki on yksi taso yli kulkijan korkeimman voiton, joten osa aiemmin yhteisistä tasoista voi olla joillakin kulkijoilla lukossa.',
+    'Vanhat voittosi on otettu huomioon. Ennätykset, saavutukset, avatut kulkijat ja keskeneräinen retki säilyivät ennallaan.',
+    'Peli muistaa jokaisen kulkijan viimeksi valitun tason. Päivän retken voitto ei edelleenkään avaa tasoja.'] },
   { v: '1.22', d: '2026-12-28', n: 'Selvempi loppu', l: [
     'Korjattu: umpikujassa peli saattoi jäädä hiljaa odottamaan, kun olit valinnut Katso pöytää ja nostanut pakan loppuun.',
     'Umpikujassa peli tarjoaa perumista vain, kun siitä voi olla apua. Muuten se kertoo suoraan, että retki päättyy.',
@@ -909,9 +913,20 @@ const SN = ['pata', 'hertta', 'ruutu', 'risti'], RN = ['', 'ässä', 2, 3, 4, 5,
 const nf = n => n.toLocaleString('fi-FI'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const { rank, suit, last } = G;
 let R = null, undoS = [], L = null, busy = false, drag = null, zT = 0, stT = 0, toT = 0, quiet = false, wasMet = false;
-let M = { best: 0, wins: 0, asc: 0, pts: 0, runs: 0, feats: [], daily: {}, heroes: {} }, hero = 'kaivaja', asc = 0;
+let M = { best: 0, wins: 0, asc: 0, pts: 0, runs: 0, feats: [], daily: {}, heroes: {}, lvls: {} }, hero = 'kaivaja', asc = 0;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/* Vaikeustasot avautuvat kulkijakohtaisesti. M.heroes: kulkijan korkein voitettu taso muualla kuin päivän retkellä, joten se on myös ylimmän avoimen tason indeksi.
+   M.asc: korkein taso, jonka joku kulkija on avannut. M.lvls: kulkijan viimeksi valittu taso. */
+const TOP = G.TIERS.length - 1, open = h => Math.min(M.heroes[h] || 0, TOP);
+const pick = h => { hero = h; asc = Math.min(M.lvls[h] ?? TOP, open(h)); };
+/* Ennen versiota 1.23 tasot olivat yhteisiä. Silloin päivän retken voitto kasvatti kulkijan tasoa, vaikka se ei avannut mitään, joten se rajataan avattuun tasoon.
+   Jos avatun tason voittajaa ei ole merkitty, taso jää auki kaikille. Uuteen tallennukseen tämä ei vaikuta. */
+function levels(m) {
+  const top = +m.asc || 0, H = {}; for (const k in G.HEROES) { const n = +(m.heroes || {})[k] || 0; H[k] = top < TOP ? Math.min(n, top) : n; }
+  if (Math.max(...Object.values(H)) < top) for (const k in H) H[k] = top;
+  return H;
+}
 /* Saavutukset: jokainen avaa uuden aarteen kaupan valikoimaan. Toinen arvo: tarkistetaan kerroksen päättyessä. */
 const FEATS = {
   peili:  ['Haudan yli', 'Voita ensimmäinen vartija.', R => R.stats.bosses > 0],
@@ -1069,17 +1084,17 @@ function fresh() {
 }
 /* Uusi retki, vaihe 1: kulkija ja vaikeustaso */
 function setup(next) {
-  if (!G.HEROES[hero] || M.best < G.HEROES[hero].need) hero = 'kaivaja'; asc = Math.max(0, Math.min(asc, M.asc));
-  ask(`<h2>Uusi retki</h2><h3>Kulkija</h3><div class="opts" id="who">${Object.entries(G.HEROES).map(([k, h]) => { const off = M.best < h.need; return `<button data-h="${k}" ${off ? 'disabled' : ''}>${face(k)}<b>${h.n}</b><span>${off ? `Avautuu, kun pääset kerrokseen ${h.need}.` : h.d}</span></button>`; }).join('')}</div>
+  if (!G.HEROES[hero] || M.best < G.HEROES[hero].need) hero = 'kaivaja'; pick(hero);
+  ask(`<h2>Uusi retki</h2><h3>Kulkija</h3><div class="opts" id="who">${Object.entries(G.HEROES).map(([k, h]) => { const off = M.best < h.need; return `<button data-h="${k}" ${off ? 'disabled' : ''}>${face(k)}<b>${h.n}${off ? '' : `<small>Tasot ${open(k) + 1}/${TOP + 1}</small>`}</b><span>${off ? `Avautuu, kun pääset kerrokseen ${h.need}.` : h.d}</span></button>`; }).join('')}</div>
   <h3>Vaikeustaso</h3><div class="step"><button id="easier" aria-label="Helpompi">−</button><b id="lvl" aria-live="polite"></b><button id="harder" aria-label="Vaikeampi">+</button></div><p id="lvlD"></p>`,
-    [['Valitse enne', () => { M.last = { hero, asc }; store(META, M); next(); }, 1], ['Peruuta', title]]);
+    [['Valitse enne', () => { M.last = { hero, asc }; M.lvls[hero] = asc; store(META, M); next(); }, 1], ['Peruuta', title]]);
   const draw = () => {
     dlg.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === hero));
-    $('lvl').textContent = `${asc + 1}. ${G.TIERS[asc].n}`; $('easier').disabled = !asc; $('harder').disabled = asc >= M.asc;
-    $('lvlD').textContent = G.TIERS[asc].d + (asc > 1 ? ` Myös tasojen 2–${asc} säännöt ovat voimassa.`.replace('tasojen 2–2 säännöt ovat', 'tason 2 sääntö on') : '') + (asc === M.asc && asc < G.TIERS.length - 1 ? ' Voitto avaa seuraavan tason.' : '');
+    $('lvl').textContent = `${asc + 1}. ${G.TIERS[asc].n}`; $('easier').disabled = !asc; $('harder').disabled = asc >= open(hero);
+    $('lvlD').textContent = G.TIERS[asc].d + (asc > 1 ? ` Myös tasojen 2–${asc} säännöt ovat voimassa.`.replace('tasojen 2–2 säännöt ovat', 'tason 2 sääntö on') : '') + (asc === open(hero) && asc < TOP ? ' Voitto avaa tälle kulkijalle seuraavan tason.' : '');
   };
-  $('who').onclick = e => { const b = e.target.closest('button'); if (b) { hero = b.dataset.h; draw(); } };
-  $('easier').onclick = () => { asc--; draw(); }; $('harder').onclick = () => { asc++; draw(); }; draw();
+  $('who').onclick = e => { const b = e.target.closest('button'); if (b) { pick(b.dataset.h); draw(); } };
+  $('easier').onclick = () => { M.lvls[hero] = --asc; draw(); }; $('harder').onclick = () => { M.lvls[hero] = ++asc; draw(); }; draw();
 }
 /* Vaihe 2: enne */
 function omen(seed) {
@@ -1475,13 +1490,14 @@ function descend() {
 }
 function end(won, quit) {
   const between = R.phase === 'shop', beaten = won || between; clearTimeout(stT); R.phase = won ? 'won' : 'dead'; store(KEY, null); LOG.end(R, won ? 'voitto' : quit ? 'luovutus' : 'umpikuja');
-  const rec = R.stats.pts > M.pts, opened = won && !R.daily && R.asc === M.asc && M.asc < G.TIERS.length - 1; M.pts = Math.max(M.pts, R.stats.pts);
-  if (won) { M.wins++; if (opened) M.asc++; M.heroes[R.hero] = Math.max(M.heroes[R.hero] || 0, R.asc + 1); if (R.daily) M.daily[R.daily].won = true; }
+  const rec = R.stats.pts > M.pts, opened = won && !R.daily && R.asc >= open(R.hero) && R.asc < TOP; M.pts = Math.max(M.pts, R.stats.pts);
+  if (won) { M.wins++; if (!R.daily) { M.heroes[R.hero] = Math.max(M.heroes[R.hero] || 0, R.asc + 1); M.asc = Math.max(M.asc, open(R.hero)); } else M.daily[R.daily].won = true; }
+  if (!R.daily) M.lvls[R.hero] = opened ? R.asc + 1 : R.asc;
   const res = R.daily ? { won, floor: R.floor, pts: R.stats.pts, kombi: R.stats.kombi } : null;
   if (res) { const t = M.daily[R.daily] = M.daily[R.daily] || { floor: R.floor }; t.res = better(t.res, res); } meta();
-  const miss = between ? 0 : R.F.quota - R.F.score, again = () => { hero = M.best >= G.HEROES[R.hero].need ? R.hero : hero; if (opened) asc = M.asc; else asc = Math.min(R.daily ? asc : R.asc, M.asc); fresh(); };
+  const miss = between ? 0 : R.F.quota - R.F.score, again = () => { pick(M.best >= G.HEROES[R.hero].need ? R.hero : hero); fresh(); };
   ask(`${R.F.boss ? foeSvg(R.F.boss, beaten ? 'big fallen' : 'big') : '<div class="pic"><svg viewBox="0 0 48 48"><use href="#skull"/></svg></div>'}<h2>${won ? 'Katakombi on voitettu' : 'Kynttilä sammui'}</h2>
-  <p>${won ? `${G.BOSS[R.F.boss].n} kaatui ja pääset takaisin päivänvaloon. ${allOut()}` + (opened ? ` Taso ${M.asc + 1} avautui: ${G.TIERS[M.asc].d}` : '') : `Retki päättyi kerrokseen ${R.floor}.${miss > 0 ? ` Tavoitteesta jäi puuttumaan ${nf(miss)} pistettä.` : ''}`}</p>
+  <p>${won ? `${G.BOSS[R.F.boss].n} kaatui ja pääset takaisin päivänvaloon. ${allOut()}` + (opened ? ` ${G.HEROES[R.hero].n} sai auki tason ${R.asc + 2}: ${G.TIERS[R.asc + 1].d}` : '') : `Retki päättyi kerrokseen ${R.floor}.${miss > 0 ? ` Tavoitteesta jäi puuttumaan ${nf(miss)} pistettä.` : ''}`}</p>
   <dl><dt>Pisteitä</dt><dd>${nf(R.stats.pts)}${rec ? ' (ennätys)' : ''}</dd><dt>Suurin kaiku</dt><dd>×${R.stats.kombi}</dd><dt>Kortteja peruspinoihin</dt><dd>${R.stats.cards}</dd><dt>Kynttilöitä poltettu</dt><dd>${R.stats.burnt}</dd></dl>${res ? copyBtn : ''}
   ${LOG.mine && LOG.on ? `<h3>Miltä retki tuntui?</h3><div class="feel">${['Liian helppo', 'Sopiva', 'Liian vaikea', 'Epäreilu', 'Tylsä', 'Hauska'].map(t => `<button data-f="${t}" aria-pressed="false">${t}</button>`).join('')}</div><textarea id="note" rows="2" maxlength="600" placeholder="Huomioita kehittäjälle" aria-label="Huomioita kehittäjälle"></textarea>` : ''}`,
   [['Uusi retki', again, 1], ['Alkuvalikkoon', title]], true);
@@ -1535,7 +1551,7 @@ $('shop').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 
 new ResizeObserver(() => { if (!R || $('game').hidden || drag) return; board.classList.add('noanim'); layout(); render(); void board.offsetWidth; board.classList.remove('noanim'); }).observe(table);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !$('game').hidden && !dlg.open) { e.preventDefault(); $('undo').click(); } });
-M = Object.assign(M, fetchS(META) || {}); asc = M.asc; if (M.last) { hero = M.last.hero; asc = M.last.asc; }
+M = Object.assign(M, fetchS(META) || {}); M.heroes = levels(M); if (M.last) { hero = M.last.hero; M.lvls[hero] ??= M.last.asc; } pick(hero);
 /* Piilotettaessa tallennetaan vain, jos tallessa on yhä tämän välilehden retki. Alkuruudussa tai toisen välilehden pelatessa tallennusta ei saa pyyhkiä eikä korvata. */
 document.addEventListener('visibilitychange', () => { if (document.hidden && R && kept && raw(KEY) === kept) save(); });
 title();
@@ -1544,11 +1560,11 @@ LOG.whenDb(async db => {
   try {
     const s = await db.doc('progress/main').get(); if (!s.exists && s.metadata && s.metadata.fromCache) return;
     const P = s.exists ? s.data() : {};
+    const H = levels(P); for (const k in H) M.heroes[k] = Math.max(M.heroes[k] || 0, H[k]);
     for (const k of ['best', 'wins', 'asc', 'pts', 'runs']) M[k] = Math.max(+M[k] || 0, +P[k] || 0);
     M.feats = Object.keys(FEATS).filter(k => M.feats.includes(k) || (P.feats || []).includes(k));
-    for (const k in P.heroes || {}) M.heroes[k] = Math.max(M.heroes[k] || 0, P.heroes[k]);
     for (const k in P.daily || {}) { const a = M.daily[k] || { floor: 0 }, b = P.daily[k], res = better(a.res, b.res); M.daily[k] = { floor: Math.max(a.floor, b.floor), ...(a.won || b.won ? { won: true } : {}), ...(res ? { res } : {}) }; }
-    ready = true; meta(); if (!$('title').hidden && !dlg.open) { if (!M.last) asc = M.asc; title(); }
+    ready = true; meta(); if (!$('title').hidden && !dlg.open) { pick(hero); title(); }
   } catch (_) {}
 });
 }

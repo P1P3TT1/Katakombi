@@ -1,6 +1,10 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.23', d: '2026-12-28', n: 'Jokaiselle oma polku', l: [
+    'Vaikeustasot avataan nyt jokaisella kulkijalla erikseen. Auki on yksi taso yli kulkijan korkeimman voiton, joten osa aiemmin yhteisistä tasoista voi olla joillakin kulkijoilla lukossa.',
+    'Vanhat voittosi on otettu huomioon. Ennätykset, saavutukset, avatut kulkijat ja keskeneräinen retki säilyivät ennallaan.',
+    'Peli muistaa jokaisen kulkijan viimeksi valitun tason. Päivän retken voitto ei edelleenkään avaa tasoja.'] },
   { v: '1.22', d: '2026-12-28', n: 'Selvempi loppu', l: [
     'Korjattu: umpikujassa peli saattoi jäädä hiljaa odottamaan, kun olit valinnut Katso pöytää ja nostanut pakan loppuun.',
     'Umpikujassa peli tarjoaa perumista vain, kun siitä voi olla apua. Muuten se kertoo suoraan, että retki päättyy.',
