@@ -51,6 +51,7 @@ Enteistä heikoimmat ovat Kultakuume (45 %) ja Kolmen laki (47 %), vahvin on Aav
 - **Kortteja ei saa paljastaa vahingossa.** Tärähdys on tehty `translate`-ominaisuudella, koska `transform` kumoaisi kortin kääntöasennon.
 - **Hahmoissa ei käytetä etnisiä stereotypioita.** Vartijat ovat pääkalloja, kulkijat eläviä ihmisiä.
 - **Kalahtavat kallot ovat salaisuus.** Muutosloki vain vihjaa niistä.
+- **Vaikeustasot avataan kulkijakohtaisesti** (1.23). Auki on yksi taso yli kulkijan korkeimman voiton (`M.heroes`). Päivän retken voitto ei avaa tasoja. Vanhojen tallennusten siirtymä on funktiossa `levels` (`ui.js`).
 - **Kielletty siirto kertoo syyn** ja kortit, jotka kävisivät. Uuden siirtosäännön selitys lisätään funktioihin `whyStay` ja `whyNot` (`ui.js`).
 - Vanhojen tallennusten on avauduttava uudessa versiossa (`migrate` tiedostossa `engine.js`).
 
@@ -74,4 +75,5 @@ Testit ovat kansiossa `tools/testit/`. Ne tarvitsevat Node.js:n ja kirjaston `pl
 - `saalis.js`: kerrosten väli, eli saalis, oven valinta ja kauppa. `KUVAT=/polku` tallentaa kuvakaappaukset.
 - `umpikuja.js`: umpikujan ilmoitus, kun perumisesta on tai ei ole apua, ja ilmoituksen paluu Katso pöytää -valinnan jälkeen.
 - `paivitys.js`: keskeneräinen retki versiopäivityksen yli. Vertaa vanhaa git-viitettä uuteen, esimerkiksi `node tools/testit/paivitys.js origin/main`.
+- `tasot.js`: kulkijakohtaiset vaikeustasot, vanhojen tallennusten siirtymä ja kahden laitteen yhdistäminen.
 - `enteet.js`: botin voitto-osuus, esimerkiksi `node tools/testit/enteet.js 400 2 kuume`.
