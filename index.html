@@ -66,6 +66,11 @@ svg{display:block}
 #fill{position:absolute;inset:0;background:var(--ver2);transform-origin:left;transform:scaleX(0);transition:transform .3s}
 #bar.met #fill{background:var(--ver)}#bar.met b{color:var(--verink)}
 #bar b{position:absolute;inset:0;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+#bar.over b{place-items:center start;padding-left:10px;white-space:nowrap}
+#extra{position:absolute;right:4px;top:4px;bottom:4px;display:flex;gap:2px;align-items:center;padding:0 5px;border-radius:11px;background:var(--g2)}#extra svg,#extra i{width:15px;height:15px;border-radius:50%}#extra i{background:var(--g3)}#extra .hop{animation:hop .4s}
+#bar{container-type:inline-size}
+@container (max-width:215px){#bar.over b{font-size:15px;padding-left:7px}#extra{gap:1px;padding:0 3px}#extra svg,#extra i{width:12px;height:12px}}
+@container (max-width:168px){#bar.over b{font-size:13px;padding-left:5px;letter-spacing:-.02em}#extra{right:3px;padding:0 2px}#extra svg,#extra i{width:10px;height:10px}}
 #kombi{font:700 30px/30px var(--big);min-width:92px;text-align:right}
 #kombi.hop{animation:hop .3s}
 @keyframes hop{40%{transform:scale(1.25)}}
@@ -207,7 +212,7 @@ textarea{width:100%;margin-top:8px;font:17px/1.3 var(--body);color:var(--ink);ba
 <section class="view" id="game" hidden>
   <svg id="vault" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
   <div id="hud"><h2 id="fl"></h2><div class="purse"><span><svg><use href="#coin"/></svg><span id="coins"></span></span><span><svg><use href="#cand"/></svg><span id="cands"></span></span></div>
-    <div id="bar"><i id="fill"></i><b id="pts"></b></div><div id="kombi"></div></div>
+    <div id="bar"><i id="fill"></i><b id="pts"></b><span id="extra" role="img" hidden></span></div><div id="kombi"></div></div>
   <div id="belt"></div>
   <p id="warn"></p>
   <main id="table"><div id="foe" hidden><div id="foeArt"></div></div><p id="foeSay" hidden></p><div id="board"></div></main>
@@ -626,11 +631,13 @@ function hint(R) {
 const useful = R => !!hint(R);
 /* ----- kerrosten väli ----- */
 const freeRelics = R => Object.keys(RELICS).filter(k => !has(R, k) && (!LOCKED.includes(k) || R.unl.includes(k)));
+/* Kolikot tavoitteen ylityksestä: yksi jokaisesta 50 prosentista */
+const EXTRA = 5, extra = R => Math.max(0, Math.min(EXTRA, Math.floor((R.F.score / R.F.quota - 1) * 2)));
 function endFloor(R) {
   const F = R.F, out = []; seedAt(R, 'kauppa');
   const coins = (n, why) => { if (n > 0) { R.coins += n; out.push([why, '+' + n]); } };
   coins(4, 'Kerros selvitetty');
-  coins(Math.min(5, Math.floor((F.score / F.quota - 1) * 2)), 'Tavoitteen ylitys');
+  coins(extra(R), 'Tavoitteen ylitys');
   coins(F.turns, 'Käyttämättä jääneet kierrokset');
   if (has(R, 'arkku')) coins(3, 'Pieni arkku');
   if (F.boss) { coins(5, 'Vartija voitettu'); R.stats.bosses++; }
@@ -686,7 +693,7 @@ function buy(R, i, j) {
 function reroll(R) { if (R.coins < R.reroll) return false; R.coins -= R.reroll++; A = R; stockShop(R); return true; }
 const value = k => Math.floor(RELICS[k].p / 2);
 function sell(R, k) { const i = R.relics.indexOf(k); if (i < 0) return; R.relics.splice(i, 1); R.coins += value(k); }
-return { VER, FLOORS, POTS, LOCKED, TIERS, OMENS, slots, hard, webbed, hz, omens, hash, migrate, QUOTA, RELICS, POTIONS, ENCH, HAZ, BOSS, REWARD, HEROES, suit, rank, red, last, has, flush, newRun, startFloor, cap,
+return { VER, FLOORS, POTS, EXTRA, extra, LOCKED, TIERS, OMENS, slots, hard, webbed, hz, omens, hash, migrate, QUOTA, RELICS, POTIONS, ENCH, HAZ, BOSS, REWARD, HEROES, suit, rank, red, last, has, flush, newRun, startFloor, cap,
   locate, pile, fits, movable, canFound, canTab, move, draw, candle, usePotion, met, cleared, canFinish, finishStep, useful, hint, helping, maxCandles, endFloor, why, buy, reroll, value, sell };
 })();
 /* ===== Pelitietojen tallennus =====
@@ -803,7 +810,8 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
   { v: '1.12', d: '2026-12-28', n: 'Mitä ylityksestä saa', l: [
-    'Peli kertoo nyt säännöissä ja tavoitteen täyttyessä, että tavoitteen ylittämisestä saa kolikoita. Palkkiot eivät muuttuneet.'] },
+    'Peli kertoo nyt säännöissä ja tavoitteen täyttyessä, että tavoitteen ylittämisestä saa kolikoita. Palkkiot eivät muuttuneet.',
+    'Ylityksestä ansaitut kolikot näkyvät pistemittarissa. Kun kaikki viisi ovat koossa, ylityksestä ei saa enempää.'] },
   { v: '1.11', d: '2026-12-28', n: 'Kortit erottuvat teksteistä', l: [
     'Vihjeissä, selityksissä ja harjoituksissa mainitut kortit näkyvät pieninä kortteina, punaiset punaisina ja mustat mustina.'] },
   { v: '1.10', d: '2026-12-28', n: 'Opastus uusille kulkijoille', l: [
@@ -962,7 +970,7 @@ const RULES = `<h2>Säännöt</h2><button id="teach">Harjoittele korttien siirt�
 <li><b>Tavoite.</b> Jokainen kerros on pasianssi. Kun pistetavoite täyttyy, voit laskeutua seuraavaan kerrokseen. Myös koko pakan pelaaminen peruspinoihin selvittää kerroksen.</li>
 <li><b>Pisteet.</b> Kortti peruspinoon antaa 10 pistettä ja piilokortin paljastus 5. Pisteet kerrotaan kaiulla.</li>
 <li><b>Kaiku.</b> Jokainen pisteitä antava siirto nostaa kaikua yhdellä. Kortin nostaminen pakasta nollaa sen, joten säästä hyvät siirrot putkeen. Kun kaikki kortit ovat näkyvissä ja pakka on tyhjä, loput kortit pelataan ilman kaikua. Silloin vain riimukortit nostavat sitä.</li>
-<li><b>Tavoitteen ylitys.</b> Voit jatkaa kerrosta, vaikka tavoite on täynnä. Pisteet eivät siirry seuraavaan kerrokseen, mutta saat kolikon jokaisesta 50 prosentista tavoitteen yli, enintään viisi. Koko pakan pelaaminen peruspinoihin antaa neljä kolikkoa lisää, ja jokainen käyttämättä jäänyt pakan kierros yhden.</li>
+<li><b>Tavoitteen ylitys.</b> Voit jatkaa kerrosta, vaikka tavoite on täynnä. Pisteet eivät siirry seuraavaan kerrokseen, mutta saat kolikon jokaisesta 50 prosentista tavoitteen yli, enintään viisi. Ne näkyvät pistemittarissa. Koko pakan pelaaminen peruspinoihin antaa neljä kolikkoa lisää, ja jokainen käyttämättä jäänyt pakan kierros yhden.</li>
 <li><b>Pakka.</b> Pakan voi kääntää uudelleen vain muutaman kerran. Luku näkyy tyhjässä pakkapaikassa ja pakan päällä.</li>
 <li><b>Kynttilät.</b> Umpikujassa voit polttaa kynttilän: pakka ja piilokortit sekoitetaan ja saat yhden lisäkierroksen. Tarvittaessa jonojen alta nostetaan kortteja pakkaan, mutta näkyvät jonot jäävät paikoilleen. Kynttilöitä voi olla vain rajallinen määrä, ja jokainen ostettu maksaa edellistä enemmän. Kun siirrot ja kynttilät loppuvat, retki päättyy.</li>
 <li><b>Vihje.</b> Näyttää seuraavan hyödyllisen siirron. Se maksaa yhden peruutuksen tai kolikon, jos peruutuksia ei ole. Kehotus nostaa pakasta on ilmainen.</li>
@@ -1133,6 +1141,10 @@ function hud() {
   const F = R.F, met = G.met(R), B = G.BOSS[F.boss];
   $('fl').innerHTML = `Kerros ${R.floor} / ${G.FLOORS}${R.omen ? ` <small>${G.OMENS[R.omen].n}</small>` : ''}`; $('coins').textContent = R.coins; $('cands').textContent = `${R.candles}/${G.maxCandles(R)}`;
   $('pts').textContent = `${nf(F.score)} / ${nf(F.quota)}`; $('fill').style.transform = `scaleX(${Math.min(1, F.score / F.quota)})`; $('bar').classList.toggle('met', met);
+  /* Ylityksen kolikot näkyvät mittarissa. Viimeisessä kerroksessa niille ei ole käyttöä. */
+  const x = met && R.floor < G.FLOORS ? G.extra(R) : -1, was = +($('extra').dataset.n ?? -1);
+  $('bar').classList.toggle('over', x >= 0); $('extra').hidden = x < 0;
+  if (x !== was) { $('extra').dataset.n = x; $('extra').setAttribute('aria-label', `Kolikoita ylityksestä ${Math.max(0, x)} / ${G.EXTRA}`); $('extra').innerHTML = Array.from({ length: G.EXTRA }, (_, i) => i < x ? `<svg class="${i >= was ? 'hop' : ''}" aria-hidden="true"><use href="#coin"/></svg>` : '<i></i>').join(''); }
   const k = 'Kaiku ×' + F.kombi; if ($('kombi').textContent !== k) { $('kombi').textContent = k; $('kombi').className = ''; void $('kombi').offsetWidth; if (F.kombi > 1) $('kombi').className = 'hop'; }
   $('warn').hidden = !B && F.hz[0] === 'rauha'; $('warn').className = B ? 'boss' : ''; $('warn').textContent = B ? B.d(G.hard(R)) : F.hz.map(h => `${G.HAZ[h].n}: ${G.HAZ[h].d}`).join(' ');
   if (F.boss === 'varjo' && F.lastRed !== null) $('warn').textContent += F.lastRed ? ' Nyt vuorossa musta.' : ' Nyt vuorossa punainen.';
