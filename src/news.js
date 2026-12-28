@@ -1,6 +1,9 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.18', d: '2026-12-28', n: 'Retken valikko', l: [
+    'Alkuvalikkoon paluu ja retken luovuttaminen löytyvät nyt omasta valikkopainikkeestaan pelin alareunasta. Samassa näkyvät kulkija, taso ja enne.',
+    'Kysymysmerkki avaa suoraan säännöt.'] },
   { v: '1.17', d: '2026-12-28', n: 'Kukkaro näkyvissä', l: [
     'Kaupan yläosa pysyy paikallaan, joten kolikot, kynttilät, aarteet ja taiat näkyvät koko ajan.'] },
   { v: '1.16', d: '2026-12-28', n: 'Ässä hihassa selitettynä', l: [
