@@ -102,7 +102,9 @@ function ask(html, acts, lock) {
 }
 dlg.addEventListener('cancel', e => { if (dlg.lock) e.preventDefault(); });
 dlg.addEventListener('click', e => { if (e.target === dlg && !dlg.lock) { const b = dlg.getBoundingClientRect(); if (e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right) dlg.close(); } });
-function toast(t, ms) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toT); toT = setTimeout(() => $('toast').hidden = true, ms || 1700); }
+/* Tekstissä mainittu kortti, kuten K♥, piirretään pienenä korttina maansa värillä */
+const inkCards = t => esc(t).replace(/(10|[2-9AJQK])([♠♥♦♣])\uFE0E?/g, (_, r, s) => `<span class="kc${s === '♥' || s === '♦' ? ' r' : ''}">${r}${s}\uFE0E</span>`);
+function toast(t, ms) { $('toast').innerHTML = inkCards(t); $('toast').hidden = false; clearTimeout(toT); toT = setTimeout(() => $('toast').hidden = true, ms || 1700); }
 const RULES = `<h2>Säännöt</h2><button id="teach">Harjoittele korttien siirtämistä</button><ul>
 <li><b>Pöytä.</b> Kortin päälle käy yhtä pienempi kortti, joka on eri väriä: punaisen kuninkaan päälle musta kuningatar. Valmiin jonon voi siirtää kerralla. Tyhjään sarakkeeseen käy vain kuningas.</li>
 <li><b>Peruspinot.</b> Ylhäällä kerätään kutakin maata omaan pinoonsa järjestyksessä ässästä kuninkaaseen.</li>
@@ -315,7 +317,7 @@ function pops() {
 /* Vartija reagoi, kun sen sääntö osuu */
 let foeT = 0;
 function foe(m, big) {
-  const f = $('foe'), y = $('foeSay'); y.textContent = m; y.hidden = false; f.className = ''; void f.offsetWidth; f.className = big ? 'strike' : 'nod';
+  const f = $('foe'), y = $('foeSay'); y.innerHTML = inkCards(m); y.hidden = false; f.className = ''; void f.offsetWidth; f.className = big ? 'strike' : 'nod';
   clearTimeout(foeT); foeT = setTimeout(() => { y.hidden = true; f.className = ''; }, big ? 1900 : 1100);
 }
 /* Vihje */
@@ -383,7 +385,7 @@ let relay = null; // harjoituksen asettelu uudelleen, kun ikkunan koko muuttuu
 addEventListener('resize', () => { if (relay && dlg.open) relay(); });
 function learn(i, next) {
   const X = LESSONS[i]; relay = null; if (!X) return teachEnd(next);
-  ask(`<p class="ver"><span>Harjoitus ${i + 1} / ${LESSONS.length}</span></p><h2 class="lh">${X.h}</h2><p>${X.t}</p><div id="stage"></div><p id="say" role="status">${X.ask}</p>`,
+  ask(`<p class="ver"><span>Harjoitus ${i + 1} / ${LESSONS.length}</span></p><h2 class="lh">${X.h}</h2><p>${X.t}</p><div id="stage"></div><p id="say" role="status">${inkCards(X.ask)}</p>`,
     [['Seuraava', () => learn(i + 1, next), 1], ['Ohita', () => { relay = null; if (next) teachEnd(next); }]], true);
   const st = $('stage'), say = $('say'), on = dlg.querySelector('.acts .go'), C = {}, add = c => { const d = document.createElement('div'); d.className = c; st.append(d); return d; };
   let k = 0, miss = 0, w = 0, h = 0, gx = 0, d = null, top = 20, no = X.no; on.disabled = true;
@@ -398,9 +400,9 @@ function learn(i, next) {
   relay = () => { const W = st.clientWidth; w = Math.min(66, Math.floor((W - 30) / 4)); h = Math.round(w * 1.4); gx = (W - w) / 3; st.style.cssText = `height:${Math.ceil(h * X.rows)}px;--cw:${w}px;--ch:${h}px`; [...slots, ...Object.values(C)].forEach(set); };
   const pick = id => {
     const g = X.go[k]; if (!g) return;
-    if (id !== g.id) { const e = C[id].e; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); say.textContent = no[id]; if (++miss > 1) C[g.id].e.classList.add('hint'); return; }
+    if (id !== g.id) { const e = C[id].e; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); say.innerHTML = inkCards(no[id]); if (++miss > 1) C[g.id].e.classList.add('hint'); return; }
     const c = C[id]; [c.x, c.y] = g.to; c.e.classList.remove('hint'); c.e.style.zIndex = ++top; if (g.flip != null) { C[g.flip].e.classList.remove('down'); name(g.flip); }
-    set(c); say.textContent = g.ok; no = g.no || no; miss = 0;
+    set(c); say.innerHTML = inkCards(g.ok); no = g.no || no; miss = 0;
     if (++k === X.go.length) { on.disabled = false; Object.values(C).forEach(c => c.e.tabIndex = -1); on.focus({ preventScroll: true }); }
   };
   X.cards.forEach(([id]) => name(id)); st.classList.add('noanim'); relay(); void st.offsetWidth; st.classList.remove('noanim');

@@ -41,6 +41,7 @@ let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  
   const c = s => p.locator(`#board .card[data-id="${id(s)}"]`), T = async () => p.evaluate(() => { const t = document.getElementById('toast'), x = t.hidden ? '' : t.textContent; t.hidden = true; return x.replace(/\uFE0E/g, ''); });
   const dropped = async (a, z, re) => { await drag(p, c(a), await mid(c(z))); const t = await T(); ok(`${a} -> ${z}`, re.test(t), t); };
   await dropped('H13', 'H1', /seuraavaksi 2♥/); await dropped('H12', 'H13', /K♥ päälle käy Q♠ tai Q♣/); await shot(p, 'poyta');
+  { await drag(p, c('H12'), await mid(c('H13'))); const k = await p.$$eval('#toast .kc', a => a.map(e => e.textContent.replace(/\uFE0E/g, '') + (e.classList.contains('r') ? ' punainen' : ' musta'))); ok('korttien värit tekstissä', k.join() === 'K♥ punainen,Q♠ musta,Q♣ musta', k.join()); await shot(p, 'varit'); }
   await dropped('H5', 'S1', /2♠/); await dropped('C2', 'S1', /2♠/);
   const s = await p.locator('#board .slot').nth(3).boundingBox(); await drag(p, c('C3'), { x: s.x + s.width / 2, y: s.y + s.height / 2 }); { const t = await T(); ok('tyhjä peruspino', /vain ässä/.test(t), t); }
   { const r = await c('H12').boundingBox(); await drag(p, c('H12'), { x: r.x + r.width / 2, y: r.y + 60 }); ok('omalle paikalle: ei viestiä', await T() === ''); }
