@@ -1,6 +1,9 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.15', d: '2026-12-28', n: 'Ensin ovi, sitten kauppa', l: [
+    'Seuraava ovi valitaan omassa näkymässään ennen kauppaa, joten voit ostaa sen mukaan, mitä edessä on.',
+    'Valittu ovi näkyy kaupassa, ja sen voi vielä vaihtaa ennen laskeutumista.'] },
   { v: '1.14', d: '2026-12-28', n: 'Kerroksen saalis', l: [
     'Kerroksen jälkeen näet ennen kauppaa, mitä kerroksesta sait. Löydetty aarre, taika tai kynttilä näkyy kuvan ja selityksen kanssa.',
     'Kaupassa näkyvät samat aarre- ja taikapaikat kuin pelipöydällä, myös tyhjät.',
