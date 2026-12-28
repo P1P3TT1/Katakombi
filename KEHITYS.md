@@ -50,6 +50,7 @@ Enteistä heikoimmat ovat Kultakuume (45 %) ja Kolmen laki (47 %), vahvin on Aav
 - **Kortteja ei saa paljastaa vahingossa.** Tärähdys on tehty `translate`-ominaisuudella, koska `transform` kumoaisi kortin kääntöasennon.
 - **Hahmoissa ei käytetä etnisiä stereotypioita.** Vartijat ovat pääkalloja, kulkijat eläviä ihmisiä.
 - **Kalahtavat kallot ovat salaisuus.** Muutosloki vain vihjaa niistä.
+- **Kielletty siirto kertoo syyn** ja kortit, jotka kävisivät. Uuden siirtosäännön selitys lisätään funktioihin `whyStay` ja `whyNot` (`ui.js`).
 - Vanhojen tallennusten on avauduttava uudessa versiossa (`migrate` tiedostossa `engine.js`).
 
 ## Ideoita, joita ei ole tehty
@@ -67,4 +68,5 @@ Testit ovat kansiossa `tools/testit/`. Ne tarvitsevat Node.js:n ja kirjaston `pl
 - `pelaa-lapi.js`: pelaa retken ja päivän retken selaimessa ja toistaa siirtolokin.
 - `tallennus.js`: palautteen ja pelitietojen näkyminen viidessä eri tilanteessa.
 - `kallot.js`: alkuruudun kallojen napautus.
+- `opastus.js`: aloitusopastus ja kiellettyjen siirtojen selitykset. `KUVAT=/polku` tallentaa kuvakaappaukset.
 - `enteet.js`: botin voitto-osuus, esimerkiksi `node tools/testit/enteet.js 400 2 kuume`.
