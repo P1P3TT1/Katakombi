@@ -24,9 +24,11 @@ function feats(e) {
   const got = Object.keys(FEATS).filter(k => !M.feats.includes(k) && FEATS[k][2](R, e));
   got.forEach(k => { M.feats.push(k); if (!R.unl.includes(k)) R.unl.push(k); }); if (got.length) meta(); return got;
 }
+const raw = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
 const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 const fetchS = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
-const save = () => store(KEY, R && R.phase !== 'dead' && R.phase !== 'won' ? { R, undoS, log: LOG.dump() } : null);
+let kept = null; // tämän välilehden viimeksi tallentama retki
+const save = () => { store(KEY, R && R.phase !== 'dead' && R.phase !== 'won' ? { R, undoS, log: LOG.dump() } : null); kept = raw(KEY); };
 let ready = false;
 const meta = () => { store(META, M); if (ready) { LOG.put('progress/main', M); LOG.flush(); } };
 
@@ -585,8 +587,8 @@ $('shop').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 new ResizeObserver(() => { if (!R || $('game').hidden || drag) return; board.classList.add('noanim'); layout(); render(); void board.offsetWidth; board.classList.remove('noanim'); }).observe(table);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !$('game').hidden && !dlg.open) { e.preventDefault(); $('undo').click(); } });
 M = Object.assign(M, fetchS(META) || {}); asc = M.asc; if (M.last) { hero = M.last.hero; asc = M.last.asc; }
-/* Alkuruudussa retkeä ei ole vielä ladattu (R on null), eikä tallennettua retkeä saa silloin pyyhkiä */
-document.addEventListener('visibilitychange', () => { if (document.hidden && R) save(); });
+/* Piilotettaessa tallennetaan vain, jos tallessa on yhä tämän välilehden retki. Alkuruudussa tai toisen välilehden pelatessa tallennusta ei saa pyyhkiä eikä korvata. */
+document.addEventListener('visibilitychange', () => { if (document.hidden && R && kept && raw(KEY) === kept) save(); });
 title();
 /* Edistyminen seuraa mukana laitteelta toiselle */
 LOG.whenDb(async db => {

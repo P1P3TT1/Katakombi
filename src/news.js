@@ -3,7 +3,8 @@
 const NEWS = [
   { v: '1.10', d: '2026-12-28', n: 'Opastus uusille kulkijoille', l: [
     'Ennen ensimmäistä retkeä voi kerrata pasianssin säännöt neljällä pienellä harjoituksella. Ne löytyvät myöhemmin ?-napista.',
-    'Kun siirto ei käy, peli kertoo syyn ja sopivat kortit.'] },
+    'Kun siirto ei käy, peli kertoo syyn ja sopivat kortit.',
+    'Korjattu: keskeneräinen retki saattoi kadota, jos peli oli auki kahdessa välilehdessä.'] },
   { v: '1.9', d: '2026-12-28', n: 'Umpikuja on oikea umpikuja', l: [
     'Korjattu: peli saattoi ilmoittaa umpikujasta tai päättää retken, vaikka pöydällä oli vielä usean siirron päässä oleva keino.',
     'Vihje löytää nyt myös pidemmät siirtosarjat.',
