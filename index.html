@@ -1435,7 +1435,7 @@ function meet() {
 function descend() {
   clearTimeout(stT); undoS = []; const g = feats(true); LOG.floorEnd(R, 'selvitetty'); G.endFloor(R); g.push(...feats());
   g.forEach(k => R.loot.push(['Saavutus: ' + FEATS[k][0], G.RELICS[k].n, { t: 'feat', k }]));
-  if (R.phase === 'won') return end(true); R.tally = true; LOG.shop(R); save(); shop(); $('shop').scrollTop = 0;
+  if (R.phase === 'won') return end(true); R.tally = true; delete R.door; LOG.shop(R); save(); shop(); $('shop').scrollTop = 0;
 }
 function end(won, quit) {
   clearTimeout(stT); R.phase = won ? 'won' : 'dead'; store(KEY, null); LOG.end(R, won ? 'voitto' : quit ? 'luovutus' : 'umpikuja');
