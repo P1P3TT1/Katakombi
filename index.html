@@ -24,6 +24,7 @@ button{font:600 18px/1.15 var(--body);color:var(--ink);background:var(--g3);bord
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid var(--ver);outline-offset:2px}
 .go{background:var(--ver);color:var(--verink);font-weight:700}
+.danger{background:var(--red);font-weight:700}
 svg{display:block}
 .view{position:fixed;inset:0;padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px))}
 
@@ -821,7 +822,7 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
   { v: '1.18', d: '2026-12-28', n: 'Retken valikko', l: [
-    'Alkuvalikkoon paluu ja retken luovuttaminen löytyvät nyt omasta valikkopainikkeestaan pelin alareunasta. Samassa näkyvät kulkija, taso ja enne.',
+    'Alkuvalikkoon paluu ja retken luovuttaminen löytyvät nyt omasta valikkopainikkeestaan pelin alareunasta. Samassa näkyvät kulkija, taso ja enne. Luovutus on merkitty punaisella.',
     'Kysymysmerkki avaa suoraan säännöt.'] },
   { v: '1.17', d: '2026-12-28', n: 'Kukkaro näkyvissä', l: [
     'Kaupan yläosa pysyy paikallaan, joten kolikot, kynttilät, aarteet ja taiat näkyvät koko ajan.'] },
@@ -983,7 +984,7 @@ $('vault').innerHTML = `<g opacity=".5">${vault(['var(--g)', 'var(--g2)', 'var(-
 const dlg = $('dlg');
 function ask(html, acts, lock) {
   dlg.innerHTML = html + '<div class="acts"></div>';
-  acts.forEach(([t, f, go]) => { const b = document.createElement('button'); b.textContent = t; if (go) b.className = 'go'; b.onclick = () => { dlg.close(); f && f(); }; dlg.lastChild.append(b); });
+  acts.forEach(([t, f, go]) => { const b = document.createElement('button'); b.textContent = t; if (go) b.className = go === 1 ? 'go' : go; b.onclick = () => { dlg.close(); f && f(); }; dlg.lastChild.append(b); });
   dlg.lock = !!lock; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
 dlg.addEventListener('cancel', e => { if (dlg.lock) e.preventDefault(); });
@@ -1369,7 +1370,7 @@ function mark() {
 $('help').onclick = () => ask(RULES, [['Jatka peliä', null, 1]]);
 /* Retken valikko: toiminnot ensin, tiedot niiden alla, jotta toiminnot näkyvät aina vierittämättä */
 $('menu').onclick = () => {
-  ask('<h2>Retkesi</h2><p>Alkuvalikosta voit palata samaan kohtaan.</p>', [['Jatka peliä', null, 1], ...(LOG.mine && LOG.on ? [['Merkitse kohta', mark]] : []), ['Alkuvalikkoon', () => { LOG.tick(); LOG.queue(); save(); title(); }], ['Luovuta retki', () => ask('<h2>Luovutetaanko?</h2><p>Retki päättyy tähän kerrokseen.</p>', [['Luovuta', () => end(false, true)], ['Jatka peliä', null, 1]])]]);
+  ask('<h2>Retkesi</h2><p>Alkuvalikosta voit palata samaan kohtaan.</p>', [['Jatka peliä', null, 1], ...(LOG.mine && LOG.on ? [['Merkitse kohta', mark]] : []), ['Alkuvalikkoon', () => { LOG.tick(); LOG.queue(); save(); title(); }], ['Luovuta retki', () => ask('<h2>Luovutetaanko?</h2><p>Retki päättyy tähän kerrokseen.</p>', [['Luovuta', () => end(false, true), 'danger'], ['Jatka peliä', null, 1]]), 'danger']]);
   dlg.insertAdjacentHTML('beforeend', `<dl class="trip"><dt>Kulkija</dt><dd class="mugged">${face(R.hero)}${G.HEROES[R.hero].n}</dd><dt>Taso</dt><dd>${R.asc + 1}. ${G.TIERS[R.asc].n}</dd>${R.omen ? `<dt>Enne</dt><dd>${G.OMENS[R.omen].n}</dd>` : ''}</dl>${R.omen ? `<p class="om">${omenHtml(R.omen)}</p>` : ''}${R.asc ? `<p>${G.TIERS.slice(1, R.asc + 1).map(t => t.d).join(' ')}</p>` : ''}`);
 };
 function stuck() {
