@@ -1,6 +1,8 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.20', d: '2026-12-28', n: 'Aarre vai taika', l: [
+    'Kaupassa jokaisesta aarteesta ja taiasta näkee nyt, kumpi se on.'] },
   { v: '1.19', d: '2026-12-28', n: 'Valikko kerrosten välissä', l: [
     'Retken valikon saa auki myös saaliin, oven valinnan ja kaupan yläreunasta. Alkuvalikosta palaat samaan näkymään.',
     'Huntukuningattaren kuvaus kertoo nyt, etteivät aarteetkaan tuo pisteitä punaisista korteista. Sääntö ei muuttunut.'] },

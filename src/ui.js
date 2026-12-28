@@ -603,9 +603,9 @@ function doors() {
 }
 function shop() {
   show('shop'); if (R.tally) return spoils(); if (!R.doors[R.door]) return doors(); const D = doorInfo(R.doors[R.door]), y = $('shop').scrollTop;
-  const off = (o, i) => { const w = G.why(R, o), D = { relic: () => G.RELICS[o.k], potion: () => G.POTIONS[o.k], candle: () => CANDLE, ench: () => ({ n: 'Lumottu kortti', d: `Valitse yksi. Lumous säilyy koko retken ja poistaa kirouksen. Hinta ${o.p}.` }) }[o.t]();
-    const btn = `<button data-b="${i}" class="go" ${w ? 'disabled' : ''} aria-label="Osta ${D.n}, ${o.p} kolikkoa">${o.sold ? 'Myyty' : o.p + ' kol.'}</button>`;
-    return `<div class="offer">${ic(o.t === 'ench' ? 'ench' : o.t === 'candle' ? 'candle' : o.k)}<div><strong>${D.n}</strong><p>${D.d}${w && w !== 'Myyty' ? ` <b>${w}.</b>` : ''}</p></div>${o.t === 'ench' ? '' : btn}
+  const off = (o, i) => { const w = G.why(R, o), kind = { relic: 'Aarre', potion: 'Taika' }[o.t], D = { relic: () => G.RELICS[o.k], potion: () => G.POTIONS[o.k], candle: () => CANDLE, ench: () => ({ n: 'Lumottu kortti', d: `Valitse yksi. Lumous säilyy koko retken ja poistaa kirouksen. Hinta ${o.p}.` }) }[o.t]();
+    const btn = `<button data-b="${i}" class="go" ${w ? 'disabled' : ''} aria-label="Osta ${kind ? kind.toLowerCase() + ' ' : ''}${D.n}, ${o.p} kolikkoa">${o.sold ? 'Myyty' : o.p + ' kol.'}</button>`;
+    return `<div class="offer">${ic(o.t === 'ench' ? 'ench' : o.t === 'candle' ? 'candle' : o.k)}<div><strong>${D.n}</strong>${kind ? ` <span class="kind ${o.t}">${kind}</span>` : ''}<p>${D.d}${w && w !== 'Myyty' ? ` <b>${w}.</b>` : ''}</p></div>${o.t === 'ench' ? '' : btn}
     ${o.t === 'ench' ? `<div class="picks">${o.c.map((c, j) => `<button data-b="${i}" data-j="${j}" ${w ? 'disabled' : ''}>${mini(c)}<span>${G.ENCH[c.e].n}</span><small>${o.got === j ? 'Ostettu' : G.ENCH[c.e].d}</small></button>`).join('')}</div>` : ''}</div>`; };
   const pr = `<span class="purse"><span><svg><use href="#coin"/></svg>${R.coins}</span><span><svg><use href="#cand"/></svg>${R.candles}/${G.maxCandles(R)}</span></span>`;
   $('shopIn').innerHTML = `<div class="stall"><h3><span>Luukauppias</span>${pr}${menuBtn}</h3><div class="belt" role="group" aria-label="Aarteita ${R.relics.length} / ${G.slots(R)}, taikoja ${R.potions.length} / ${G.POTS}">${beltHtml()}</div></div>
