@@ -47,6 +47,7 @@ Enteistä heikoimmat ovat Kultakuume (45 %) ja Kolmen laki (47 %), vahvin on Aav
 - **Avoimella pöydällä kaiku ei kasva.** Vain riimukortit ja Äänirauta nostavat sitä. Muuten ”Pelaa loppuun” antaa valtavan pistepotin.
 - **Peli kertoo umpikujasta selvästi** eikä tarjoa keinoja, joista ei ole apua.
 - **Palautetta kysytään vain, kun se tallentuu.** GitHub Pagesissa ja julkisella linkillä mitään ei kerätä.
+- **Ovi valitaan ennen kauppaa, eikä sitä voi vaihtaa.** Rogueliken valintoja tehdään välillä tietämättä, mitä on tulossa.
 - **Kortteja ei saa paljastaa vahingossa.** Tärähdys on tehty `translate`-ominaisuudella, koska `transform` kumoaisi kortin kääntöasennon.
 - **Hahmoissa ei käytetä etnisiä stereotypioita.** Vartijat ovat pääkalloja, kulkijat eläviä ihmisiä.
 - **Kalahtavat kallot ovat salaisuus.** Muutosloki vain vihjaa niistä.

@@ -25,7 +25,7 @@ const { chromium } = require('playwright'), G = eval(fs.readFileSync(path.join(R
     await p.reload(); await p.click('#cont'); ok('saalis säilyy sivun latauksen yli', /Löysit aarteen/.test(await text(p, '.find')));
     await p.click('#toShop'); ok('ovet ennen kauppaa', await p.locator('#doors button').count() === 2 && !await p.locator('#toFloor').count()); await shot(p, 'ovet');
     await p.reload(); await p.click('#cont'); ok('oven valinta säilyy latauksen yli', await p.locator('#doors').count() === 1); // sama tila kuin vanhassa kauppanäkymässä tallennetulla retkellä
-    const before = JSON.stringify((await R()).shop); await p.click('#doors [data-d="0"]'); await p.click('#redoor'); await p.click('#doors [data-d="1"]'); const name = await text(p, '.next strong'); ok('oven vaihto', (await R()).door === 1 && JSON.stringify((await R()).shop) === before, name);
+    const before = JSON.stringify((await R()).shop); await p.click('#doors [data-d="1"]'); const name = await text(p, '.next strong'); ok('oven valinta on lopullinen', !await p.locator('#doors').count() && (await R()).door === 1 && JSON.stringify((await R()).shop) === before, name);
     ok('kauppa aukeaa ilman saalista', await p.locator('#toFloor').count() === 1 && !await p.locator('.loot').count() && (await R()).tally === undefined);
     ok('paikat näkyvissä', await p.locator('#shop .belt button').count() === 8 && await p.locator('#shop .belt [data-r]').count() === 2 && /2 \/ 5/.test(await text(p, '.own')), await text(p, '.own')); await shot(p, 'kauppa');
     await p.click('#shop .belt [data-r]'); await p.click('.acts button:nth-child(2)'); ok('myynti vapauttaa paikan', /1 \/ 5/.test(await text(p, '.own')));

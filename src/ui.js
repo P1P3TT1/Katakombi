@@ -587,11 +587,11 @@ function spoils() {
   ${kind(x => x && x.t === 'feat').map(([why, n, { k }]) => `<div class="offer won">${ic(k)}<div><strong>${why}</strong><p>Uusi aarre voi nyt tulla vastaan: ${n}.</p></div></div>`).join('')}
   <button id="toShop" class="go">Jatka</button>`;
 }
-/* Seuraava ovi valitaan ennen kauppaa, jotta ostokset voi tehdä sen mukaan. R.door on valitun oven numero. Vanhasta tallennuksesta se puuttuu, jolloin ovi kysytään ensin. */
+/* Seuraava ovi valitaan ennen kauppaa, eikä sitä voi enää vaihtaa: valinta tehdään tietämättä, mitä kaupassa on. R.door on valitun oven numero. Vanhasta tallennuksesta se puuttuu, jolloin ovi kysytään ensin. */
 const doorInfo = d => { const B = d.boss && G.BOSS[d.boss], hs = d.hz.map(k => G.HAZ[k]); return { B, pic: B ? foeDoor(d.boss) : doorPic(d.hz[0], HP[d.hz[0]]), n: B ? B.n : hs.map(x => x.n).join(' + '), d: B ? B.d(G.hard(R)) : hs.map(x => x.d).join(' '), rew: B ? '+5 kolikkoa' : d.rew ? 'Palkkio: ' + G.REWARD[d.rew] : 'Ei palkkiota' }; };
 function doors() {
   const many = R.doors.length > 1;
-  $('shopIn').innerHTML = `<h2>${many ? 'Valitse ovi' : 'Vartija odottaa'}</h2><p class="own">${many ? 'Ennen laskeutumista pääset vielä kauppaan, ja siellä voit vaihtaa ovea.' : 'Ennen laskeutumista pääset vielä kauppaan.'}</p>
+  $('shopIn').innerHTML = `<h2>${many ? 'Valitse ovi' : 'Vartija odottaa'}</h2><p class="own">${many ? 'Valinta on lopullinen. Ennen laskeutumista pääset vielä kauppaan.' : 'Ennen laskeutumista pääset vielä kauppaan.'}</p>
   <div id="doors" class="${R.doors.length > 2 ? 'tri' : ''}">${R.doors.map((d, i) => { const D = doorInfo(d); return `<button data-d="${i}" class="${D.B ? 'boss' : ''}">${D.pic}<b>${D.n}</b><small>${D.d}</small><em>${D.rew}</em></button>`; }).join('')}</div>${many ? '' : '<button id="toShop" class="go">Jatka kauppaan</button>'}`;
 }
 function shop() {
@@ -603,14 +603,14 @@ function shop() {
   const pr = `<span class="purse"><span><svg><use href="#coin"/></svg>${R.coins}</span><span><svg><use href="#cand"/></svg>${R.candles}/${G.maxCandles(R)}</span></span>`;
   $('shopIn').innerHTML = `<h3 class="stall"><span>Luukauppias</span>${pr}</h3>
   <p class="own">Aarteita ${R.relics.length} / ${G.slots(R)}, taikoja ${R.potions.length} / ${G.POTS}</p><div class="belt">${beltHtml()}</div>
-  <div class="offer next">${D.pic}<div><strong>${D.n}</strong><p>${D.d}</p><em>${D.rew}</em></div>${D.B ? '' : '<button id="redoor" aria-label="Vaihda ovea">Vaihda</button>'}</div>
+  <div class="offer won next">${D.pic}<div><strong>${D.n}</strong><p>${D.d}</p><em>${D.rew}</em></div></div>
   ${R.shop.map(off).join('')}
   <button id="rr" ${R.coins < R.reroll ? 'disabled' : ''}>Vaihda valikoima, ${R.reroll} kolikkoa</button>
   <button id="toFloor" class="go">Laskeudu kerrokseen ${R.floor + 1}</button>`;
   $('shop').scrollTop = y;
 }
 $('shop').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.b) { const o = LOG.offer(R.shop[+d.b]); if (G.buy(R, +d.b, +d.j || 0)) LOG.did('osti ' + o + (d.j ? '#' + d.j : ''), R); feats(); save(); shop(); } else if (d.r) relicInfo(d.r, shop); else if (d.p) { const k = R.potions[+d.p], p = G.POTIONS[k]; ask(`<div class="pic">${ic(k)}</div><h2>${p.n}</h2><p>${p.d}</p>`, [['Sulje', null, 1]]); } else if (b.id === 'redoor') { delete R.door; save(); shop(); $('shop').scrollTop = 0; } else if (b.id === 'toShop' || d.d) { if (R.tally) delete R.tally; else R.door = +d.d || 0; save(); shop(); $('shop').scrollTop = 0; } else if (b.id === 'rr') { if (G.reroll(R)) LOG.did('vaihto', R); save(); shop(); } else if (b.id === 'toFloor') { const i = R.door; delete R.door; LOG.did('ovi ' + i, R); G.startFloor(R, R.doors[i]); enter(true); } };
+  if (d.b) { const o = LOG.offer(R.shop[+d.b]); if (G.buy(R, +d.b, +d.j || 0)) LOG.did('osti ' + o + (d.j ? '#' + d.j : ''), R); feats(); save(); shop(); } else if (d.r) relicInfo(d.r, shop); else if (d.p) { const k = R.potions[+d.p], p = G.POTIONS[k]; ask(`<div class="pic">${ic(k)}</div><h2>${p.n}</h2><p>${p.d}</p>`, [['Sulje', null, 1]]); } else if (b.id === 'toShop' || d.d) { if (R.tally) delete R.tally; else R.door = +d.d || 0; save(); shop(); $('shop').scrollTop = 0; } else if (b.id === 'rr') { if (G.reroll(R)) LOG.did('vaihto', R); save(); shop(); } else if (b.id === 'toFloor') { const i = R.door; delete R.door; LOG.did('ovi ' + i, R); G.startFloor(R, R.doors[i]); enter(true); } };
 
 new ResizeObserver(() => { if (!R || $('game').hidden || drag) return; board.classList.add('noanim'); layout(); render(); void board.offsetWidth; board.classList.remove('noanim'); }).observe(table);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !$('game').hidden && !dlg.open) { e.preventDefault(); $('undo').click(); } });
