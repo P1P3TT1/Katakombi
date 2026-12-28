@@ -46,5 +46,15 @@ const { chromium } = require('playwright'), G = eval(fs.readFileSync(path.join(R
       await p.click('#cont'); ok(`${n} ${w}: paluu samaan näkymään`, await p.locator(sel).count() === 1 && JSON.stringify(await R()) === a);
       ok(`${n} ${w}: ei sivuttaisvieritystä`, await p.evaluate(() => { const s = document.getElementById('shop'); return s.scrollWidth <= s.clientWidth && [...s.querySelectorAll('.top *,.stall h3 *')].every(e => e.getBoundingClientRect().right <= innerWidth); })); if (next) await p.click(next); }
     await p.click('#shop .menu'); await p.click('.acts .danger'); await p.click('.acts .danger'); const t = await p.textContent('#dlg'); ok(`luovutus kaupassa ${w}`, /päättyi kerrokseen 4/.test(t) && !/puuttumaan/.test(t) && await p.evaluate(() => !localStorage.getItem('katakombi-retki-v1')), t); await p.context().close(); }
+  /* Koko pakka pelattu, tavoite vajaa: kerros on selvitetty, ja peli kertoo miksi */
+  for (const [floor, full] of [[4, 0], [4, 1], [9, 0], [9, 1]]) {
+    const R = G.newRun({ seed: 'pakka', hero: 'kaivaja', asc: 0, unl: [] }); R.floor = floor - 1; G.startFloor(R, { hz: ['rauha'], rew: null }); const F = R.F;
+    Object.assign(F, { stock: [], waste: [], tab: [[12], [], [], [], [], [], []], found: [0, 1, 2, 3].map(s => [...Array(s ? 13 : 12).keys()].map(r => s * 13 + r)), up: Array(52).fill(true), scored: Array(52).fill(true), open: true, score: full ? F.quota : F.quota - 365 });
+    const c = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(e.stack.slice(0, 300)));
+    await p.route(/^https?:/, r => r.request().url() === PAGE ? r.fulfill({ contentType: 'text/html', body: html }) : process.env.KUVAT ? r.continue() : r.abort());
+    await p.addInitScript(R => { localStorage.setItem('katakombi-meta-v1', JSON.stringify({ runs: 1, best: 9, learnt: true })); localStorage.setItem('katakombi-retki-v1', JSON.stringify({ R, undoS: [] })); }, R);
+    await p.goto(PAGE, { waitUntil: 'domcontentloaded' }); await p.click('#cont'); await p.waitForTimeout(150); await p.click('#finish'); await p.waitForSelector(floor < 9 ? '.loot' : '#dlg[open]');
+    const t = await p.textContent(floor < 9 ? '#shopIn' : '#dlg'); ok(`koko pakka, kerros ${floor}, tavoite ${full ? 'täynnä' : 'vajaa'}`, /selvitetty|voitettu/.test(t) && /puuttumaan 365 pistettä/.test(t) === !full, t.slice(0, 300)); await shot(p, `pakka-${floor}-${full}`); await c.close();
+  }
   ok('ei virheitä', !errs.length, errs.join('\n')); console.log(bad ? `${bad} virhettä` : 'Kaikki kunnossa'); await b.close(); process.exit(bad ? 1 : 0);
 })();

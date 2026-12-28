@@ -826,6 +826,8 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.21', d: '2026-12-28', n: 'Koko pakka riittää', l: [
+    'Peli kertoo nyt, jos kerros selvisi koko pakan pelaamisella, vaikka pistetavoite jäi vajaaksi. Sääntö ei muuttunut.'] },
   { v: '1.20', d: '2026-12-28', n: 'Aarre vai taika', l: [
     'Kaupassa jokaisesta aarteesta ja taiasta näkee nyt, kumpi se on.'] },
   { v: '1.19', d: '2026-12-28', n: 'Valikko kerrosten välissä', l: [
@@ -1005,7 +1007,7 @@ function toast(t, ms) { $('toast').innerHTML = inkCards(t); $('toast').hidden = 
 const RULES = `<h2>Säännöt</h2><button id="teach">Harjoittele korttien siirtämistä</button><ul>
 <li><b>Pöytä.</b> Kortin päälle käy yhtä pienempi kortti, joka on eri väriä: punaisen kuninkaan päälle musta kuningatar. Valmiin jonon voi siirtää kerralla. Tyhjään sarakkeeseen käy vain kuningas.</li>
 <li><b>Peruspinot.</b> Ylhäällä kerätään kutakin maata omaan pinoonsa järjestyksessä ässästä kuninkaaseen.</li>
-<li><b>Tavoite.</b> Jokainen kerros on pasianssi. Kun pistetavoite täyttyy, voit laskeutua seuraavaan kerrokseen. Myös koko pakan pelaaminen peruspinoihin selvittää kerroksen.</li>
+<li><b>Tavoite.</b> Jokainen kerros on pasianssi. Kun pistetavoite täyttyy, voit laskeutua seuraavaan kerrokseen. Kerros on selvitetty myös silloin, kun saat koko pakan peruspinoihin, vaikka tavoite jäisi vajaaksi. Sama koskee vartijoita.</li>
 <li><b>Pisteet.</b> Kortti peruspinoon antaa 10 pistettä ja piilokortin paljastus 5. Pisteet kerrotaan kaiulla.</li>
 <li><b>Kaiku.</b> Jokainen pisteitä antava siirto nostaa kaikua yhdellä. Kortin nostaminen pakasta nollaa sen, joten säästä hyvät siirrot putkeen. Kun kaikki kortit ovat näkyvissä ja pakka on tyhjä, loput kortit pelataan ilman kaikua. Silloin vain riimukortit nostavat sitä.</li>
 <li><b>Tavoitteen ylitys.</b> Voit jatkaa kerrosta, vaikka tavoite on täynnä. Pisteet eivät siirry seuraavaan kerrokseen, mutta saat kolikon jokaisesta 50 prosentista tavoitteen yli, enintään viisi. Ne näkyvät pistemittarissa. Koko pakan pelaaminen peruspinoihin antaa neljä kolikkoa lisää, ja jokainen käyttämättä jäänyt pakan kierros yhden.</li>
@@ -1465,7 +1467,7 @@ function end(won, quit) {
   if (res) { const t = M.daily[R.daily] = M.daily[R.daily] || { floor: R.floor }; t.res = better(t.res, res); } meta();
   const miss = between ? 0 : R.F.quota - R.F.score, again = () => { hero = M.best >= G.HEROES[R.hero].need ? R.hero : hero; if (opened) asc = M.asc; else asc = Math.min(R.daily ? asc : R.asc, M.asc); fresh(); };
   ask(`${R.F.boss ? foeSvg(R.F.boss, beaten ? 'big fallen' : 'big') : '<div class="pic"><svg viewBox="0 0 48 48"><use href="#skull"/></svg></div>'}<h2>${won ? 'Katakombi on voitettu' : 'Kynttilä sammui'}</h2>
-  <p>${won ? `${G.BOSS[R.F.boss].n} kaatui ja pääset takaisin päivänvaloon.` + (opened ? ` Taso ${M.asc + 1} avautui: ${G.TIERS[M.asc].d}` : '') : `Retki päättyi kerrokseen ${R.floor}.${miss > 0 ? ` Tavoitteesta jäi puuttumaan ${nf(miss)} pistettä.` : ''}`}</p>
+  <p>${won ? `${G.BOSS[R.F.boss].n} kaatui ja pääset takaisin päivänvaloon. ${allOut()}` + (opened ? ` Taso ${M.asc + 1} avautui: ${G.TIERS[M.asc].d}` : '') : `Retki päättyi kerrokseen ${R.floor}.${miss > 0 ? ` Tavoitteesta jäi puuttumaan ${nf(miss)} pistettä.` : ''}`}</p>
   <dl><dt>Pisteitä</dt><dd>${nf(R.stats.pts)}${rec ? ' (ennätys)' : ''}</dd><dt>Suurin kaiku</dt><dd>×${R.stats.kombi}</dd><dt>Kortteja peruspinoihin</dt><dd>${R.stats.cards}</dd><dt>Kynttilöitä poltettu</dt><dd>${R.stats.burnt}</dd></dl>${res ? copyBtn : ''}
   ${LOG.mine && LOG.on ? `<h3>Miltä retki tuntui?</h3><div class="feel">${['Liian helppo', 'Sopiva', 'Liian vaikea', 'Epäreilu', 'Tylsä', 'Hauska'].map(t => `<button data-f="${t}" aria-pressed="false">${t}</button>`).join('')}</div><textarea id="note" rows="2" maxlength="600" placeholder="Huomioita kehittäjälle" aria-label="Huomioita kehittäjälle"></textarea>` : ''}`,
   [['Uusi retki', again, 1], ['Alkuvalikkoon', title]], true);
@@ -1482,11 +1484,13 @@ const HP = { rauha: '<path d="M58 130l10-34h24l10 34z" fill="#ab4640"/>', kuilu:
 /* Sama valikko kuin pelipöydällä, kerrosten välisten näkymien yläreunassa */
 const menuBtn = $('menu').outerHTML.replace('id="menu"', 'class="menu"');
 /* Kerroksen saalis ennen kauppaa. R.tally on tallessa, kunnes pelaaja jatkaa, joten näkymä säilyy myös sivun latauksen yli. */
+/* Koko pakan pelaaminen selvittää kerroksen myös ilman tavoitetta. Se sanotaan ääneen, jotta voitto ei näytä virheeltä. */
+const allOut = () => G.cleared(R) && !G.met(R) ? `Sait koko pakan peruspinoihin. Se selvittää kerroksen, vaikka tavoitteesta jäi puuttumaan ${nf(R.F.quota - R.F.score)} pistettä.` : '';
 function spoils() {
   const got = { relic: ['Löysit aarteen', G.RELICS], potion: ['Löysit taian', G.POTIONS], candle: ['Löysit kynttilän', { candle: CANDLE }] };
   const kind = f => R.loot.filter(l => f(l[2])), coin = l => /^\+\d+$/.test(l[1]) ? +l[1] : 0, svg = '<svg aria-hidden="true"><use href="#coin"/></svg>';
   $('shopIn').innerHTML = `${R.F.boss ? `<div class="beat">${foeSvg(R.F.boss, 'fallen')}<h2>${G.BOSS[R.F.boss].n} voitettu</h2>${menuBtn}</div>` : `<div class="top"><h2>Kerros ${R.floor} selvitetty</h2>${menuBtn}</div>`}
-  ${kind(x => x && got[x.t]).map(([, , { t, k }]) => `<div class="find">${ic(k)}<span>${got[t][0]}</span><b>${got[t][1][k].n}</b><p>${got[t][1][k].d}</p></div>`).join('')}
+  ${allOut() ? `<p class="own">${allOut()}</p>` : ''}${kind(x => x && got[x.t]).map(([, , { t, k }]) => `<div class="find">${ic(k)}<span>${got[t][0]}</span><b>${got[t][1][k].n}</b><p>${got[t][1][k].d}</p></div>`).join('')}
   <div class="loot">${kind(x => !x).map(l => `<div><span>${l[0]}</span><b>${l[1].id != null ? mini({ id: l[1].id, e: 'kirous' }) : l[1] + (coin(l) ? svg : '')}</b></div>`).join('')}<div class="sum"><span>Kolikoita yhteensä</span><b>+${R.loot.reduce((a, l) => a + coin(l), 0)}${svg}</b></div></div>
   ${kind(x => x && x.t === 'feat').map(([why, n, { k }]) => `<div class="offer won">${ic(k)}<div><strong>${why}</strong><p>Uusi aarre voi nyt tulla vastaan: ${n}.</p></div></div>`).join('')}
   <button id="toShop" class="go">Jatka</button>`;
