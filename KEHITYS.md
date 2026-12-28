@@ -68,5 +68,6 @@ Testit ovat kansiossa `tools/testit/`. Ne tarvitsevat Node.js:n ja kirjaston `pl
 - `pelaa-lapi.js`: pelaa retken ja päivän retken selaimessa ja toistaa siirtolokin.
 - `tallennus.js`: palautteen ja pelitietojen näkyminen viidessä eri tilanteessa.
 - `kallot.js`: alkuruudun kallojen napautus.
+- `valilehdet.js`: keskeneräisen retken säilyminen alkuruudussa ja kahdessa välilehdessä.
 - `opastus.js`: aloitusopastus ja kiellettyjen siirtojen selitykset. `KUVAT=/polku` tallentaa kuvakaappaukset.
 - `enteet.js`: botin voitto-osuus, esimerkiksi `node tools/testit/enteet.js 400 2 kuume`.
