@@ -111,6 +111,7 @@ const RULES = `<h2>Säännöt</h2><button id="teach">Harjoittele korttien siirt�
 <li><b>Tavoite.</b> Jokainen kerros on pasianssi. Kun pistetavoite täyttyy, voit laskeutua seuraavaan kerrokseen. Myös koko pakan pelaaminen peruspinoihin selvittää kerroksen.</li>
 <li><b>Pisteet.</b> Kortti peruspinoon antaa 10 pistettä ja piilokortin paljastus 5. Pisteet kerrotaan kaiulla.</li>
 <li><b>Kaiku.</b> Jokainen pisteitä antava siirto nostaa kaikua yhdellä. Kortin nostaminen pakasta nollaa sen, joten säästä hyvät siirrot putkeen. Kun kaikki kortit ovat näkyvissä ja pakka on tyhjä, loput kortit pelataan ilman kaikua. Silloin vain riimukortit nostavat sitä.</li>
+<li><b>Tavoitteen ylitys.</b> Voit jatkaa kerrosta, vaikka tavoite on täynnä. Pisteet eivät siirry seuraavaan kerrokseen, mutta saat kolikon jokaisesta 50 prosentista tavoitteen yli, enintään viisi. Koko pakan pelaaminen peruspinoihin antaa neljä kolikkoa lisää, ja jokainen käyttämättä jäänyt pakan kierros yhden.</li>
 <li><b>Pakka.</b> Pakan voi kääntää uudelleen vain muutaman kerran. Luku näkyy tyhjässä pakkapaikassa ja pakan päällä.</li>
 <li><b>Kynttilät.</b> Umpikujassa voit polttaa kynttilän: pakka ja piilokortit sekoitetaan ja saat yhden lisäkierroksen. Tarvittaessa jonojen alta nostetaan kortteja pakkaan, mutta näkyvät jonot jäävät paikoilleen. Kynttilöitä voi olla vain rajallinen määrä, ja jokainen ostettu maksaa edellistä enemmän. Kun siirrot ja kynttilät loppuvat, retki päättyy.</li>
 <li><b>Vihje.</b> Näyttää seuraavan hyödyllisen siirron. Se maksaa yhden peruutuksen tai kolikon, jos peruutuksia ei ole. Kehotus nostaa pakasta on ilmainen.</li>
@@ -438,7 +439,7 @@ $('hint').onclick = () => {
 function after(m) {
   bad = 0;
   render(m); pops();
-  if (G.met(R) && !wasMet) { wasMet = true; LOG.ev(R, 'g'); toast('Tavoite täynnä. Voit laskeutua tai jatkaa pelaamista.'); }
+  if (G.met(R) && !wasMet) { wasMet = true; LOG.ev(R, 'g'); toast(R.floor < G.FLOORS ? 'Tavoite täynnä. Voit laskeutua tai jatkaa: ylityksestä saa kolikoita.' : 'Tavoite täynnä. Voit laskeutua tai jatkaa pelaamista.', 3200); }
   if (!G.met(R)) wasMet = false;
   feats().forEach(k => toast(`Saavutus: ${FEATS[k][0]}. Uusi aarre: ${G.RELICS[k].n}`)); save();
   if (G.cleared(R)) { busy = true; hud(); return setTimeout(() => { busy = false; descend(); }, 900); }
