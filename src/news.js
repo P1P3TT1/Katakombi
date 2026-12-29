@@ -1,6 +1,9 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.24', d: '2026-12-29', n: 'Vartijan uusi nimi', l: [
+    'Hautausmies on nyt Haudankaivaja. Vartijan sääntö ei muuttunut.',
+    'Pitkät nimet, kuten Huntukuningatar, katkeavat kapealla näytöllä oikeasta kohdasta.'] },
   { v: '1.23', d: '2026-12-28', n: 'Jokaiselle oma polku', l: [
     'Vaikeustasot avataan nyt jokaisella kulkijalla erikseen. Auki on yksi taso yli kulkijan korkeimman voiton, joten osa aiemmin yhteisistä tasoista voi olla joillakin kulkijoilla lukossa.',
     'Vanhat voittosi on otettu huomioon. Ennätykset, saavutukset, avatut kulkijat ja keskeneräinen retki säilyivät ennallaan.',

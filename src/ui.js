@@ -9,7 +9,7 @@ let R = null, undoS = [], L = null, busy = false, drag = null, zT = 0, stT = 0, 
 let M = { best: 0, wins: 0, asc: 0, pts: 0, runs: 0, feats: [], daily: {}, heroes: {}, lvls: {} }, hero = 'kaivaja', asc = 0;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /* Pitkä nimi saa katketa vain yhdyssanan rajalta. Pehmeä tavuviiva lisätään vasta näytölle, jotta nimet pysyvät puhtaina lokissa ja jaettavassa tekstissä. */
-const soft = n => n.replace(/([a-zäö]{2})(kuningas|kuningatar|kantaja|mies|tunneli|kortti)(?![a-zäö])/g, '$1\u00AD$2');
+const soft = n => n.replace(/([a-zäö]{2})(kuningas|kuningatar|kantaja|kaivaja|tunneli|kortti)(?![a-zäö])/g, '$1\u00AD$2');
 const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /* Vaikeustasot avautuvat kulkijakohtaisesti. M.heroes: kulkijan korkein voitettu taso muualla kuin päivän retkellä, joten se on myös ylimmän avoimen tason indeksi.
    M.asc: korkein taso, jonka joku kulkija on avannut. M.lvls: kulkijan viimeksi valittu taso. */
