@@ -8,6 +8,8 @@ const { rank, suit, last } = G;
 let R = null, undoS = [], L = null, busy = false, drag = null, zT = 0, stT = 0, toT = 0, quiet = false, wasMet = false;
 let M = { best: 0, wins: 0, asc: 0, pts: 0, runs: 0, feats: [], daily: {}, heroes: {}, lvls: {} }, hero = 'kaivaja', asc = 0;
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/* Pitkä nimi saa katketa vain yhdyssanan rajalta. Pehmeä tavuviiva lisätään vasta näytölle, jotta nimet pysyvät puhtaina lokissa ja jaettavassa tekstissä. */
+const soft = n => n.replace(/([a-zäö]{2})(kuningas|kuningatar|kantaja|kaivaja|tunneli|kortti)(?![a-zäö])/g, '$1\u00AD$2');
 const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /* Vaikeustasot avautuvat kulkijakohtaisesti. M.heroes: kulkijan korkein voitettu taso muualla kuin päivän retkellä, joten se on myös ylimmän avoimen tason indeksi.
    M.asc: korkein taso, jonka joku kulkija on avannut. M.lvls: kulkijan viimeksi valittu taso. */
@@ -574,7 +576,7 @@ function enter(fresh) {
 }
 function meet() {
   const B = G.BOSS[R.F.boss]; if (!B) return stuck();
-  ask(`${foeSvg(R.F.boss, 'big')}<h2>${B.n}</h2><p>${B.d(G.hard(R))}</p>`, [['Kohtaa vartija', stuck, 1]], true);
+  ask(`${foeSvg(R.F.boss, 'big')}<h2>${soft(B.n)}</h2><p>${B.d(G.hard(R))}</p>`, [['Kohtaa vartija', stuck, 1]], true);
 }
 function descend() {
   clearTimeout(stT); undoS = []; const g = feats(true); LOG.floorEnd(R, 'selvitetty'); G.endFloor(R); g.push(...feats());
@@ -612,7 +614,7 @@ const allOut = () => G.cleared(R) && !G.met(R) ? `Sait koko pakan peruspinoihin.
 function spoils() {
   const got = { relic: ['Löysit aarteen', G.RELICS], potion: ['Löysit taian', G.POTIONS], candle: ['Löysit kynttilän', { candle: CANDLE }] };
   const kind = f => R.loot.filter(l => f(l[2])), coin = l => /^\+\d+$/.test(l[1]) ? +l[1] : 0, svg = '<svg aria-hidden="true"><use href="#coin"/></svg>';
-  $('shopIn').innerHTML = `${R.F.boss ? `<div class="beat">${foeSvg(R.F.boss, 'fallen')}<h2>${G.BOSS[R.F.boss].n} voitettu</h2>${menuBtn}</div>` : `<div class="top"><h2>Kerros ${R.floor} selvitetty</h2>${menuBtn}</div>`}
+  $('shopIn').innerHTML = `${R.F.boss ? `<div class="beat">${foeSvg(R.F.boss, 'fallen')}<h2>${soft(G.BOSS[R.F.boss].n)} voitettu</h2>${menuBtn}</div>` : `<div class="top"><h2>Kerros ${R.floor} selvitetty</h2>${menuBtn}</div>`}
   ${allOut() ? `<p class="own">${allOut()}</p>` : ''}${kind(x => x && got[x.t]).map(([, , { t, k }]) => `<div class="find">${ic(k)}<span>${got[t][0]}</span><b>${got[t][1][k].n}</b><p>${got[t][1][k].d}</p></div>`).join('')}
   <div class="loot">${kind(x => !x).map(l => `<div><span>${l[0]}</span><b>${l[1].id != null ? mini({ id: l[1].id, e: 'kirous' }) : l[1] + (coin(l) ? svg : '')}</b></div>`).join('')}<div class="sum"><span>Kolikoita yhteensä</span><b>+${R.loot.reduce((a, l) => a + coin(l), 0)}${svg}</b></div></div>
   ${kind(x => x && x.t === 'feat').map(([why, n, { k }]) => `<div class="offer won">${ic(k)}<div><strong>${why}</strong><p>Uusi aarre voi nyt tulla vastaan: ${n}.</p></div></div>`).join('')}
@@ -623,14 +625,14 @@ const doorInfo = d => { const B = d.boss && G.BOSS[d.boss], hs = d.hz.map(k => G
 function doors() {
   const many = R.doors.length > 1;
   $('shopIn').innerHTML = `<div class="top"><h2>${many ? 'Valitse ovi' : 'Vartija odottaa'}</h2>${menuBtn}</div><p class="own">${many ? 'Valinta on lopullinen. Ennen laskeutumista pääset vielä kauppaan.' : 'Ennen laskeutumista pääset vielä kauppaan.'}</p>
-  <div id="doors" class="${R.doors.length > 2 ? 'tri' : ''}">${R.doors.map((d, i) => { const D = doorInfo(d); return `<button data-d="${i}" class="${D.B ? 'boss' : ''}">${D.pic}<b>${D.n}</b><small>${D.d}</small><em>${D.rew}</em></button>`; }).join('')}</div>${many ? '' : '<button id="toShop" class="go">Jatka kauppaan</button>'}`;
+  <div id="doors" class="${R.doors.length > 2 ? 'tri' : ''}">${R.doors.map((d, i) => { const D = doorInfo(d); return `<button data-d="${i}" class="${D.B ? 'boss' : ''}">${D.pic}<b>${soft(D.n)}</b><small>${D.d}</small><em>${D.rew}</em></button>`; }).join('')}</div>${many ? '' : '<button id="toShop" class="go">Jatka kauppaan</button>'}`;
 }
 function shop() {
   show('shop'); if (R.tally) return spoils(); if (!R.doors[R.door]) return doors(); const D = doorInfo(R.doors[R.door]), y = $('shop').scrollTop;
   const off = (o, i) => { const w = G.why(R, o), kind = { relic: 'Aarre', potion: 'Taika' }[o.t], D = { relic: () => G.RELICS[o.k], potion: () => G.POTIONS[o.k], candle: () => CANDLE, ench: () => ({ n: 'Lumottu kortti', d: `Valitse yksi. Lumous säilyy koko retken ja poistaa kirouksen. Hinta ${o.p}.` }) }[o.t]();
     const btn = `<button data-b="${i}" class="go" ${w ? 'disabled' : ''} aria-label="Osta ${kind ? kind.toLowerCase() + ' ' : ''}${D.n}, ${o.p} kolikkoa">${o.sold ? 'Myyty' : o.p + ' kol.'}</button>`;
     return `<div class="offer">${ic(o.t === 'ench' ? 'ench' : o.t === 'candle' ? 'candle' : o.k)}<div><strong>${D.n}</strong>${kind ? ` <span class="kind ${o.t}">${kind}</span>` : ''}<p>${D.d}${w && w !== 'Myyty' ? ` <b>${w}.</b>` : ''}</p></div>${o.t === 'ench' ? '' : btn}
-    ${o.t === 'ench' ? `<div class="picks">${o.c.map((c, j) => `<button data-b="${i}" data-j="${j}" ${w ? 'disabled' : ''}>${mini(c)}<span>${G.ENCH[c.e].n}</span><small>${o.got === j ? 'Ostettu' : G.ENCH[c.e].d}</small></button>`).join('')}</div>` : ''}</div>`; };
+    ${o.t === 'ench' ? `<div class="picks">${o.c.map((c, j) => `<button data-b="${i}" data-j="${j}" ${w ? 'disabled' : ''}>${mini(c)}<span>${soft(G.ENCH[c.e].n)}</span><small>${o.got === j ? 'Ostettu' : G.ENCH[c.e].d}</small></button>`).join('')}</div>` : ''}</div>`; };
   const pr = `<span class="purse"><span><svg><use href="#coin"/></svg>${R.coins}</span><span><svg><use href="#cand"/></svg>${R.candles}/${G.maxCandles(R)}</span></span>`;
   $('shopIn').innerHTML = `<div class="stall"><h3><span>Luukauppias</span>${pr}${menuBtn}</h3><div class="belt" role="group" aria-label="Aarteita ${R.relics.length} / ${G.slots(R)}, taikoja ${R.potions.length} / ${G.POTS}">${beltHtml()}</div></div>
   <div class="offer won next">${D.pic}<div><strong>${D.n}</strong><p>${D.d}</p><em>${D.rew}</em></div></div>

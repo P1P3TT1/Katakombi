@@ -75,7 +75,7 @@ const HAZ = {
   tulva:  { n: 'Tulviva käytävä',   d: 'Siirtoja ei voi perua.' }
 };
 const BOSS = {
-  multa:  { f: 3, n: 'Hautausmies',     d: h => `Joka ${h ? 'neljäs' : 'kuudes'} nosto hautaa pisimmän sarakkeen päällimmäisen kortin sarakkeen pohjalle.` },
+  multa:  { f: 3, n: 'Haudankaivaja',   d: h => `Joka ${h ? 'neljäs' : 'kuudes'} nosto hautaa pisimmän sarakkeen päällimmäisen kortin sarakkeen pohjalle.` },
   seitti: { f: 3, n: 'Kutoja',          d: h => h ? 'Ensimmäinen ja viimeinen sarake ovat seitissä: niihin ei voi siirtää kortteja.' : 'Viimeinen sarake on seitissä: siihen ei voi siirtää kortteja.' },
   huntu:  { f: 6, n: 'Huntukuningatar', d: h => 'Punaiset kortit eivät anna peruspinossa lainkaan pisteitä, eivät edes aarteiden avulla.' + (h ? ' Ne eivät myöskään nosta kaikua.' : '') },
   vero:   { f: 6, n: 'Veronkantaja',    d: h => `Jokainen nosto maksaa ${h ? 12 : 6} pistettä.` },
@@ -391,7 +391,7 @@ function seek(R) {
     if (F.waste.length) play(S, { t: 'waste', idx: F.waste.length - 1 }, first);
     for (const D = copy(S), start = first || { draw: true }; !hit && draw(D);) {
       if (D.F.waste.length) play(D, { t: 'waste', idx: D.F.waste.length - 1 }, start);
-      if (F.boss === 'multa') add(copy(D), start); // Hautausmies muuttaa pöytää nostojen välissä
+      if (F.boss === 'multa') add(copy(D), start); // Haudankaivaja muuttaa pöytää nostojen välissä
     }
   }
   ev = keep; return hit || (n < Q.length ? undefined : null);
