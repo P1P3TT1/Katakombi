@@ -15,8 +15,12 @@ const { chromium } = require('playwright'), G = eval(fs.readFileSync(path.join(R
   await Promise.all([320, 360, 390, 430].map(async w => { for (const [k, B] of Object.entries(G.BOSS)) {
     const R = G.newRun({ seed: 'tavutus', hero: 'kaivaja', asc: 0, unl: [] }); R.floor = B.f - 1; R.bosses[B.f] = k; G.startFloor(R, { hz: ['rauha'], rew: null }); R.F.score = R.F.quota * 2;
     const p = await open(w, R); let x = R.F.boss === k ? [] : ['väärä vartija'];
-    if (await p.evaluate(() => dlg.open)) { x.push(...await broken(p, '#dlg h2')); if (k === 'huntu') await shot(p, 'vartija-' + w); await p.click('.acts button'); }
+    if (await p.evaluate(() => dlg.open)) await p.click('.acts button');
     if (B.f < 9) { await p.click('#descend'); await p.waitForSelector('.beat'); x.push(...await broken(p, '.beat h2')); if (k === 'huntu') await shot(p, 'saalis-' + w); }
+    /* Vartijan ovi ja esittely: edellinen kerros selvitetään ja laskeudutaan vartijan luo */
+    const E = G.newRun({ seed: 'tavutus', hero: 'kaivaja', asc: 0, unl: [] }); E.floor = B.f - 2; E.bosses[B.f] = k; G.startFloor(E, { hz: ['rauha'], rew: null }); E.F.score = E.F.quota * 2; const q = await open(w, E);
+    await q.click('#descend'); await q.click('#toShop'); await q.waitForSelector('#doors .boss'); x.push(...await broken(q, '#doors b')); if (k === 'huntu') await shot(q, 'vartijan-ovi-' + w);
+    await q.click('#toShop'); await q.click('#toFloor'); await q.waitForSelector('#dlg[open] h2'); if (!(await q.textContent('#dlg h2')).replace('\u00AD', '').includes(B.n)) x.push('esittely puuttuu'); x.push(...await broken(q, '#dlg h2')); if (k === 'huntu') await shot(q, 'vartija-' + w); await q.context().close();
     ok(`${B.n} ${w}`, !x.length, x.join(' | ')); await p.context().close();
   } }));
   const names = Object.keys(G.HAZ);
