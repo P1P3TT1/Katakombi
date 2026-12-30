@@ -637,7 +637,7 @@ function shop() {
   $('shopIn').innerHTML = `<div class="stall"><h3><span>Luukauppias</span>${pr}${menuBtn}</h3><div class="belt" role="group" aria-label="Aarteita ${R.relics.length} / ${G.slots(R)}, taikoja ${R.potions.length} / ${G.POTS}">${beltHtml()}</div></div>
   <div class="offer won next">${D.pic}<div><strong>${D.n}</strong><p>${D.d}</p><em>${D.rew}</em></div></div>
   ${R.shop.map(off).join('')}
-  <button id="rr" ${R.coins < R.reroll ? 'disabled' : ''}>Vaihda valikoima, ${R.reroll} kolikkoa</button>
+  <button id="rr" ${R.coins < R.reroll ? 'disabled' : ''}>Vaihda valikoima${R.reroll ? `, ${R.reroll} kolikkoa` : ' ilmaiseksi'}</button>
   <button id="toFloor" class="go">Laskeudu kerrokseen ${R.floor + 1}</button>`;
   $('shop').scrollTop = y;
 }
