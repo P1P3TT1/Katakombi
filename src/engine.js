@@ -85,7 +85,7 @@ const BOSS = {
 const REWARD = { kolikot: '+5 kolikkoa', aarre: 'Aarre', rohto: 'Taika', kynttila: '+1 kynttilä' };
 const HEROES = {
   kaivaja:  { n: 'Kaivaja',  d: 'Aloittaa Kaivajan lapion kanssa.', need: 0 },
-  kauppias: { n: 'Kauppias', d: 'Kaikki on kolikon halvempaa, ja kaupan ensimmäinen vaihto on ilmainen. Kymmenen lisäkolikkoa, mutta yksi kynttilä vähemmän.', need: 4 },
+  kauppias: { n: 'Kauppias', d: 'Kaupan tuotteet ovat kolikon halvempia, ja valikoiman ensimmäinen vaihto on ilmainen joka kaupassa. Kymmenen lisäkolikkoa, mutta yksi kynttilä vähemmän.', need: 4 },
   meedio:   { n: 'Meedio',   d: 'Pakassa on kahdeksan aavekorttia. Ei peruutuksia.', need: 7 }
 };
 /* Siemenluku: sama siemen antaa samat jaot, joten retken voi toistaa */

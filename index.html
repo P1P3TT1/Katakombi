@@ -325,7 +325,7 @@ const BOSS = {
 const REWARD = { kolikot: '+5 kolikkoa', aarre: 'Aarre', rohto: 'Taika', kynttila: '+1 kynttilä' };
 const HEROES = {
   kaivaja:  { n: 'Kaivaja',  d: 'Aloittaa Kaivajan lapion kanssa.', need: 0 },
-  kauppias: { n: 'Kauppias', d: 'Kaikki on kolikon halvempaa, ja kaupan ensimmäinen vaihto on ilmainen. Kymmenen lisäkolikkoa, mutta yksi kynttilä vähemmän.', need: 4 },
+  kauppias: { n: 'Kauppias', d: 'Kaupan tuotteet ovat kolikon halvempia, ja valikoiman ensimmäinen vaihto on ilmainen joka kaupassa. Kymmenen lisäkolikkoa, mutta yksi kynttilä vähemmän.', need: 4 },
   meedio:   { n: 'Meedio',   d: 'Pakassa on kahdeksan aavekorttia. Ei peruutuksia.', need: 7 }
 };
 /* Siemenluku: sama siemen antaa samat jaot, joten retken voi toistaa */
@@ -827,7 +827,7 @@ const face = k => FACES[k] ? `<svg class="mug" viewBox="0 0 100 100" aria-hidden
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
   { v: '1.25', d: '2026-12-30', n: 'Kauppias osaa tinkiä', l: [
-    'Kauppias maksaa kaupassa kaikesta kolikon vähemmän, ja jokaisen kaupan ensimmäinen vaihto on ilmainen. Alkukolikot ja kynttilät säilyivät ennallaan.',
+    'Kauppias saa kaupan tuotteet kolikon halvemmalla, ja valikoiman ensimmäinen vaihto on ilmainen joka kaupassa. Alkukolikot ja kynttilät säilyivät ennallaan.',
     'Keskeneräisellä retkellä muutos näkyy seuraavasta kaupasta alkaen.'] },
   { v: '1.24', d: '2026-12-29', n: 'Vartijan uusi nimi', l: [
     'Hautausmies on nyt Haudankaivaja. Vartijan sääntö ei muuttunut.',
