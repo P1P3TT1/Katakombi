@@ -41,7 +41,7 @@ const show = (r, f) => execFileSync('git', ['show', r + ':' + f], { cwd: ROOT, e
       if (d && JSON.parse(st[KEY]).R.doors.length < 2) continue; await branch(label, st, d, did); }
     return `${ref} ${name}: ${pts.map(x => x[0]).join(' / ')}`;
   };
-  const cases = [['aarre', { floor: 1, rew: 'aarre' }], ['taika', { floor: 4, rew: 'rohto', hero: 'kauppias', asc: 1 }], ['vartijan edellä', { floor: 5, rew: 'kynttila', omen: 'temppeli' }], ['vartijakerros', { floor: 3, asc: 6 }], ['päivän retki', { floor: 7, rew: 'kolikot', hero: 'meedio', daily: '2026-12-28' }], ['viimeinen kerros', { floor: 9 }]];
+  const cases = [['aarre', { floor: 1, rew: 'aarre' }], ['taika', { floor: 4, rew: 'rohto', asc: 1 }], ['vartijan edellä', { floor: 5, rew: 'kynttila', omen: 'temppeli' }], ['vartijakerros', { floor: 3, asc: 6 }], ['päivän retki', { floor: 7, rew: 'kolikot', hero: 'meedio', daily: '2026-12-28' }], ['viimeinen kerros', { floor: 9 }]];
   const jobs = refs.flatMap(r => cases.map(c => [r, c])); const work = async () => { for (let j; j = jobs.shift();) { try { console.log('ajettu', await one(...j)); } catch (e) { bad++; console.log('VIRHE', j[0], j[1][0], e.message.slice(0, 300)); } } };
   /* Uudella valittu ovi, sitten kerroksen vaihto vanhalla (selaimen välimuistista) ja taas uusi: seuraava ovi pitää yhä saada valita itse */
   const back = async ref => { const html = show(ref, 'index.html'), G = eval(show(ref, 'src/engine.js') + ';G'), R = G.newRun({ seed: 'takaisin', hero: 'kaivaja', unl: [] }); R.F.score = 500;

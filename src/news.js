@@ -1,6 +1,9 @@
 /* ===== Muutosloki =====
    Uusin ensin. Alkuruudun päivämäärä tulee ensimmäisestä merkinnästä. d: vuosi-kuukausi-päivä */
 const NEWS = [
+  { v: '1.25', d: '2026-12-30', n: 'Kauppias osaa tinkiä', l: [
+    'Kauppias maksaa kaupassa kaikesta kolikon vähemmän, ja jokaisen kaupan ensimmäinen vaihto on ilmainen. Alkukolikot ja kynttilät säilyivät ennallaan.',
+    'Keskeneräisellä retkellä muutos näkyy seuraavasta kaupasta alkaen.'] },
   { v: '1.24', d: '2026-12-29', n: 'Vartijan uusi nimi', l: [
     'Hautausmies on nyt Haudankaivaja. Vartijan sääntö ei muuttunut.',
     'Pitkät nimet, kuten Huntukuningatar, katkeavat kapealla näytöllä oikeasta kohdasta.'] },

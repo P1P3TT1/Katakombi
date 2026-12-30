@@ -39,6 +39,8 @@ Botin voitto-osuus versiossa 1.5, noin 400 retkeä tasoa kohden (heitto noin ±5
 
 Enteistä heikoimmat ovat Kultakuume (45 %) ja Kolmen laki (47 %), vahvin on Aavepakka (81 %). Mittaukset ovat tasolta 2. Botti ei osaa hyödyntää esimerkiksi Täysikuun näyttämiä kortteja. Mittaa uudelleen aina, kun säännöt muuttuvat: pienikin korjaus on siirtänyt voitto-osuutta kymmeniä prosenttiyksiköitä.
 
+Kauppias on versiosta 1.25 alkaen tinkijä: kaikki on kolikon halvempaa, ja kaupan ensimmäinen vaihto on ilmainen. Pelkät alkukolikot kuluivat ensimmäisessä kaupassa, eikä kulkija erottunut muista. Botin voitot tasolla 1 nousivat 48 prosentista 66:een (Kaivaja 68 %) ja tasolla 6 19 prosentista 33:een (Kaivaja 43 %), 160 retkeä.
+
 ## Päätökset, joista kannattaa pitää kiinni
 
 - **Vaikeus tulee säännöistä, ei isommista tavoitteista.** Jokainen taso lisää uuden säännön.

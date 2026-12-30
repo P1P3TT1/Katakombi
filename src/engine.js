@@ -1,6 +1,6 @@
 /* ===== Pelilogiikka (ei DOMia) ===== */
 const G = (() => {
-const FLOORS = 9, POTS = 3, VER = 8;
+const FLOORS = 9, POTS = 3, VER = 9;
 const QUOTA = [120, 200, 300, 420, 560, 720, 950, 1200, 1450];
 const RELICS = {
   lapio:   { n: 'Kaivajan lapio',   p: 6, d: 'Piilokortin paljastus antaa kolminkertaiset pisteet.' },
@@ -85,7 +85,7 @@ const BOSS = {
 const REWARD = { kolikot: '+5 kolikkoa', aarre: 'Aarre', rohto: 'Taika', kynttila: '+1 kynttilä' };
 const HEROES = {
   kaivaja:  { n: 'Kaivaja',  d: 'Aloittaa Kaivajan lapion kanssa.', need: 0 },
-  kauppias: { n: 'Kauppias', d: 'Kymmenen lisäkolikkoa, mutta yksi kynttilä vähemmän.', need: 4 },
+  kauppias: { n: 'Kauppias', d: 'Kaikki on kolikon halvempaa, ja kaupan ensimmäinen vaihto on ilmainen. Kymmenen lisäkolikkoa, mutta yksi kynttilä vähemmän.', need: 4 },
   meedio:   { n: 'Meedio',   d: 'Pakassa on kahdeksan aavekorttia. Ei peruutuksia.', need: 7 }
 };
 /* Siemenluku: sama siemen antaa samat jaot, joten retken voi toistaa */
@@ -430,7 +430,7 @@ function endFloor(R) {
   if (cleared(R)) { R.stats.cleared++; coins(4, 'Koko pakka pelattu'); }
   R.loot = out;
   if (R.floor >= FLOORS) { R.phase = 'won'; return; }
-  R.phase = 'shop'; R.reroll = 2; stockShop(R);
+  R.phase = 'shop'; R.reroll = R.hero === 'kauppias' ? 0 : 2; stockShop(R);
   if (R.asc >= 6) curse(R, 1).forEach(id => out.push(['Kirous tarttui korttiin', { id }]));
   if (R.bosses[R.floor + 1]) R.doors = [{ boss: R.bosses[R.floor + 1], hz: ['rauha'], rew: null }];
   else {
@@ -440,7 +440,7 @@ function endFloor(R) {
   }
 }
 const maxCandles = R => (R.omen === 'sormet' ? 4 : 3) - (R.asc >= 2 ? 1 : 0);
-const price = (R, p) => p + (R.asc >= 2 ? 1 : 0) + (R.omen === 'kuume' ? 2 : 0);
+const price = (R, p) => p + (R.asc >= 2 ? 1 : 0) + (R.omen === 'kuume' ? 2 : 0) - (R.hero === 'kauppias' ? 1 : 0);
 function stockShop(R) {
   const S = shuffle(freeRelics(R)).slice(0, 2).map(k => ({ t: 'relic', k, p: price(R, RELICS[k].p) }));
   const k = pick(Object.keys(POTIONS)); S.push({ t: 'potion', k, p: price(R, POTIONS[k].p) });
@@ -466,7 +466,7 @@ function buy(R, i, j) {
   if (o.t === 'ench') { R.ench[o.c[j].id] = o.c[j].e; o.got = j; }
   return true;
 }
-function reroll(R) { if (R.coins < R.reroll) return false; R.coins -= R.reroll++; A = R; stockShop(R); return true; }
+function reroll(R) { if (R.coins < R.reroll) return false; R.coins -= R.reroll; R.reroll = R.reroll ? R.reroll + 1 : 2; A = R; stockShop(R); return true; }
 const value = k => Math.floor(RELICS[k].p / 2);
 function sell(R, k) { const i = R.relics.indexOf(k); if (i < 0) return; R.relics.splice(i, 1); R.coins += value(k); }
 return { VER, FLOORS, POTS, EXTRA, extra, LOCKED, TIERS, OMENS, slots, hard, webbed, hz, omens, hash, migrate, QUOTA, RELICS, POTIONS, ENCH, HAZ, BOSS, REWARD, HEROES, suit, rank, red, last, has, flush, newRun, startFloor, cap,
